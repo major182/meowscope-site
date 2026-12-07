@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 |---|---|
 | 文書番号 | 02 |
-| 版数 | 0.6 |
+| 版数 | 0.7 |
 | 作成日 | 2026-11-24 |
 | 作成者 | major182 |
 | 前提となる文書 | [01 要件定義書](01_requirements.md) |
@@ -33,6 +33,7 @@
 | 公開 | GitHub Pages | - | 無料で独自ドメインと HTTPS を使える。GitHub Actions で組み立てて出せる | Cloudflare Pages：同じく無料だが、GitHub の中で完結する方を選んだ（利用者の決定） |
 | ドメインと DNS | Cloudflare | - | `meowscope.dev` を取得した場所。DNS も Cloudflare で管理する（C-01） | |
 
+| サイトマップ | @astrojs/sitemap | 3.7.7 | Astro の公式の部品。組み立てのときにページの一覧（`sitemap-index.xml`）を書き出し、日本語と英語の版の対応も載せる（NF-MT-03）。robots.txt は `public/` に置く | 自分で一覧を作る：ページを足すたびに直す手間と漏れが出る |
 | 整形 | Prettier、prettier-plugin-astro | 3.10.1、1.1.2 | 書き方の揺れを機械で直す。Astro の部品も整形できる | |
 | 型の確かめ | @astrojs/check、TypeScript | 0.9.12、6.0.3 | Astro の部品とテストのコードの型を確かめる（`astro check`） | TypeScript 7.0.2：@astrojs/check 0.9.12 が 5・6 にしか対応していない |
 | Node.js の型の定義 | @types/node | 26.6.6 | テストのコードで Node.js の標準の機能を使うため。Node.js の版にそろえる | |
@@ -47,13 +48,15 @@
 - **スクリプトを配らない**：Astro の部品は組み立てのときに HTML になる。動きのある部品（Astro の「島」）は使わない（NF-SC-02）
 - **公開の流れ**：`main` に入ると、CI の `check` ジョブがチェックを通した出来上がり（`dist`）を Pages に渡し、`deploy` ジョブが公開する（actions/upload-pages-artifact 5.0.0、actions/deploy-pages 5.0.1）。組み立て直さずに、確かめたものをそのまま出す。Pages に出す権限は `deploy` ジョブだけに与える
 - **独自ドメイン**：GitHub の設定で `meowscope.dev` を確認済みのドメインにし（ほかの人の Pages に使われないため）、Cloudflare の DNS で GitHub Pages を指す（中継はオフ）。HTTPS を強制する（NF-SC-01）。DNS の記録の一覧は MeowScope のデプロイ設計書 2.4
-- **多言語**：Astro の標準の多言語の仕組み（設定の `i18n`。`astro:i18n` の `getRelativeLocaleUrl` など）で言語ごとの URL を決める。日本語は頭を付けない（`prefixDefaultLocale: false`）。共通の外枠の文言は `src/i18n/ui.ts`、言語ごとに中身だけ違うページは `src/views/` の部品に 4 つの言語の文言を持たせ、`src/pages/<言語>/` のページはそれを呼ぶだけにする。法的な文書（Markdown）は言語ごとのファイルにし、frontmatter に `legal: true` を書く。翻訳の版では、アプリのページの外枠（`AppPage.astro`）が、日本語の版が正である注記と日本語の版へのリンクを出す。よくある質問の 1 問は部品（`src/components/Faq.astro`）にし、言語ごとのページで同じ見た目にする。翻訳のないページへのリンクと言語の切り替えは、ページのファイルの一覧（`import.meta.glob`）から組み立てのときに判断する（`src/i18n/pages.ts`）（C-03）
+- **多言語**：Astro の標準の多言語の仕組み（設定の `i18n`。`astro:i18n` の `getRelativeLocaleUrl` など）で言語ごとの URL を決める。日本語は頭を付けない（`prefixDefaultLocale: false`）。共通の外枠の文言は `src/i18n/ui.ts`、言語ごとに中身だけ違うページは `src/views/` の部品に日本語と英語の文言を持たせ、`src/pages/<言語>/` のページはそれを呼ぶだけにする。法的な文書（Markdown）は言語ごとのファイルにし、frontmatter に `legal: true` を書く。翻訳の版では、アプリのページの外枠（`AppPage.astro`）が、日本語の版が正である注記と日本語の版へのリンクを出す。よくある質問の 1 問は部品（`src/components/Faq.astro`）にし、言語ごとのページで同じ見た目にする。翻訳のないページへのリンクと言語の切り替えは、ページのファイルの一覧（`import.meta.glob`）から組み立てのときに判断する（`src/i18n/pages.ts`）。言語は日本語と英語だけ。どの言語にも当たらない人には英語の版を案内する（`hreflang="x-default"`）（C-03）
+- **共有したときの表示（OGP）**：共通の外枠（`Base.astro`）で、題名・説明・URL・画像（サイトのアイコン）を出す。画像はページごとに作らない（NF-MT-03）
+- **ライブラリの脆弱性の見張り**：GitHub の Dependabot の「脆弱性の知らせ」と「脆弱性の修正の PR」だけをオンにする（リポジトリの設定。ファイルは置かない）。脆弱性のない版の更新の PR（version updates）は、版を固定して明記する決まりの上では手間が増えるのでオンにしない。修正の PR が届いたら、この文書の版の表も直してからマージする
 - **出力の形**：最後が `/` の URL にするため、ページごとのフォルダーに `index.html` を書き出す（BR-06）
 
 ## 5. 開発環境
 
 - Node.js 26.13.1（Windows は winget の `OpenJS.NodeJS.LTS` で入れる）
-- 手元での確かめ：Astro の開発用のサーバー（コマンドは Astro を入れるときに CLAUDE.md の 4.1 に書く）
+- 手元での確かめ：Astro の開発用のサーバー（`npm run dev`。CLAUDE.md の 4.1）
 
 ## 6. 改訂履歴
 
@@ -65,3 +68,4 @@
 | 0.4 | 2026-11-24 | 公開の流れと独自ドメインを追加（#7） |
 | 0.5 | 2026-12-07 | 多言語の作り（Astro の i18n・文言の置き場所・翻訳のないページの扱い）を 4 章に書く（#16） |
 | 0.6 | 2026-12-07 | 法的な文書の翻訳の注記（legal）とよくある質問の部品を 4 章に書く（#20） |
+| 0.7 | 2026-12-07 | 言語を日本語と英語に絞る。サイトマップの部品、OGP、Dependabot の扱いを足し、5 章の古い予定を直す（#26） |

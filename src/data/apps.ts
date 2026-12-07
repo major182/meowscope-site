@@ -25,14 +25,10 @@ export const apps: AppInfo[] = [
     name: {
       ja: "MeowScope",
       en: "MeowScope",
-      de: "MeowScope",
-      ko: "MeowScope",
     },
     summary: {
       ja: "猫のご飯・水・トイレ・体重などを記録し、いっしょに暮らす人と共有して、体調の変化に気づくためのアプリ",
       en: "An app to record your cat's meals, water, litter box, weight and more, share them with the people you live with, and notice changes in their health",
-      de: "Eine App, um Futter, Wasser, Katzenklo, Gewicht und mehr Ihrer Katze festzuhalten, mit Ihren Mitbewohnern zu teilen und Veränderungen der Gesundheit zu bemerken",
-      ko: "고양이의 밥·물·화장실·체중 등을 기록하고 함께 사는 사람과 공유하여 건강 변화를 알아차리기 위한 앱",
     },
     icon: "/apps/meowscope/icon.png",
     pages: ["app", "support", "privacy", "terms", "accountDeletion"],
@@ -42,14 +38,10 @@ export const apps: AppInfo[] = [
     name: {
       ja: "サクッと勤怠",
       en: "QuickWorkLog",
-      de: "QuickWorkLog",
-      ko: "QuickWorkLog",
     },
     summary: {
       ja: "個人事業主・フリーランスが、働いた時間を打刻で記録し、取引先ごとに月の時間と金額を集計するアプリ",
       en: "An app for freelancers and sole proprietors to clock their working hours and total up monthly hours and amounts per client",
-      de: "Eine App für Selbstständige und Freiberufler, um Arbeitszeiten per Stempeluhr zu erfassen und monatliche Stunden und Beträge pro Auftraggeber zusammenzurechnen",
-      ko: "개인사업자·프리랜서가 일한 시간을 출퇴근 기록으로 남기고, 거래처별로 월간 시간과 금액을 집계하는 앱",
     },
     icon: "/apps/quickworklog/icon.png",
     // アカウントを作らないアプリなので、アカウントの削除のページは置かない

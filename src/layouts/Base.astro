@@ -1,6 +1,6 @@
 ---
 // すべてのページの共通の外枠（要件 F-NV-01）
-// 上部：運営の名前とトップへのリンク、言語の切り替え。下部：運営者の情報・事業の連絡・特定商取引法に基づく表記へのリンクと著作権の表示
+// 上部：運営の名前とトップへのリンク、言語の切り替え。下部：運営者の情報・お問い合わせ・特定商取引法に基づく表記へのリンクと著作権の表示
 // 文言と lang はページの言語にする（要件 C-03・NF-UX-02）。言語は URL から Astro が決める（astro.config.mjs の i18n）
 // スクリプトは使わない（要件 NF-SC-02）。見た目はこのファイルの CSS だけで決める
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
@@ -48,7 +48,7 @@ const versions = noindex
       <link rel="canonical" href={canonical} />
     )}
     {
-      /* 検索エンジンに、同じページのほかの言語の版を知らせる（hreflang）。既定は日本語の版 */
+      /* 検索エンジンに、同じページのほかの言語の版を知らせる（hreflang）。どの言語にも当たらない人（x-default）には英語の版を見せる（要件 C-03） */
       versions.length > 1 &&
         versions.map((v) => (
           <link
@@ -58,14 +58,23 @@ const versions = noindex
           />
         ))
     }
-    {versions.length > 1 && versions.some((v) => v.locale === "ja") && (
+    {versions.length > 1 && versions.some((v) => v.locale === "en") && (
       <link
         rel="alternate"
         hreflang="x-default"
-        href={getAbsoluteLocaleUrl("ja", rest)}
+        href={getAbsoluteLocaleUrl("en", rest)}
       />
     )}
     <link rel="icon" type="image/png" href="/favicon.png" />
+    {/* SNS やチャットでリンクを共有したときの表示（OGP）。題名・説明・画像を出す */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MeowScope" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={new URL("/favicon.png", Astro.site)} />
+    <meta property="og:locale" content={locale === "ja" ? "ja_JP" : "en_US"} />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
     <header class="site-header">

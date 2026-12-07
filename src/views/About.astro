@@ -1,6 +1,6 @@
 ---
-// 運営者の情報（要件 F-PG-02）。載せる範囲は要件 Q-01（活動名とメールアドレス。氏名・住所は請求があれば開示）。
-// 有料のものの販売の表示は、特定商取引法に基づく表記（F-PG-14）に分ける
+// 運営者の情報（要件 F-PG-02）。載せる範囲は要件 Q-01（活動名とメールアドレス）。
+// 氏名・住所などの開示の案内は、特定商取引法に基づく表記（F-PG-14）だけに書き、ここからはリンクする
 // 言語ごとのページから使う。文言はページの言語にする（要件 C-03）
 import Base from "../layouts/Base.astro";
 import { contactEmail } from "../data/apps";
@@ -16,7 +16,6 @@ const text: Record<
     activity: string;
     activityValue: string;
     contact: string;
-    disclosure: string;
     appInquiry: string;
   }
 > = {
@@ -27,7 +26,6 @@ const text: Record<
     activity: "活動の内容",
     activityValue: "スマートフォンとパソコンのアプリの開発と提供",
     contact: "連絡先",
-    disclosure: "運営者の氏名と住所は、ご請求があれば遅滞なく開示します。",
     appInquiry:
       "アプリについてのお問い合わせは、各アプリのサポートのページをご覧ください。",
   },
@@ -38,33 +36,8 @@ const text: Record<
     activity: "Activities",
     activityValue: "Development and provision of apps for smartphones and PCs",
     contact: "Contact",
-    disclosure:
-      "The operator's name and address will be disclosed without delay upon request.",
     appInquiry:
       "For questions about an app, please see that app's support page.",
-  },
-  de: {
-    description: "Informationen über den Betreiber von MeowScope.",
-    name: "Name des Angebots",
-    operator: "Betreiber",
-    activity: "Tätigkeit",
-    activityValue:
-      "Entwicklung und Bereitstellung von Apps für Smartphones und PCs",
-    contact: "Kontakt",
-    disclosure:
-      "Name und Anschrift des Betreibers teilen wir auf Anfrage unverzüglich mit.",
-    appInquiry:
-      "Bei Fragen zu einer App sehen Sie bitte auf der Support-Seite der jeweiligen App nach.",
-  },
-  ko: {
-    description: "MeowScope 운영자 정보입니다.",
-    name: "운영 명칭",
-    operator: "운영자",
-    activity: "활동 내용",
-    activityValue: "스마트폰 및 PC용 앱의 개발 및 제공",
-    contact: "연락처",
-    disclosure: "운영자의 성명과 주소는 요청이 있으면 지체 없이 공개합니다.",
-    appInquiry: "앱에 관한 문의는 각 앱의 지원 페이지를 참고해 주세요.",
   },
 };
 const locale = toLocale(Astro.currentLocale);
@@ -96,7 +69,6 @@ const title = ui[locale].about;
       </tr>
     </tbody>
   </table>
-  <p>{t.disclosure}</p>
   <p>
     <a
       href={localizedHref(locale, "tokushoho/")}

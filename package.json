@@ -16,6 +16,7 @@
     "check": "npm run format:check && npm run typecheck && npm run build && npm run test"
   },
   "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
     "astro": "7.4.13"
   },
   "devDependencies": {

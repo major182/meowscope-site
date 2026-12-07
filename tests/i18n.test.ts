@@ -5,10 +5,10 @@ import assert from "node:assert/strict";
 import { pickLocale, splitLocale, toLocale } from "../src/i18n/ui.ts";
 
 test("UT-11 toLocale：サイトの言語はそのまま、ほかと未指定は日本語（同値分割）", () => {
-  for (const l of ["ja", "en", "de", "ko"] as const) {
+  for (const l of ["ja", "en"] as const) {
     assert.equal(toLocale(l), l);
   }
-  for (const other of [undefined, "", "fr", "EN", "en-US"]) {
+  for (const other of [undefined, "", "de", "ko", "fr", "EN", "en-US"]) {
     assert.equal(toLocale(other), "ja", String(other));
   }
 });
@@ -20,7 +20,8 @@ test("UT-11 splitLocale：URL を言語と、言語の頭を除いた場所に�
     ["/apps/meowscope/privacy/", "ja", "apps/meowscope/privacy/"],
     ["/en/", "en", ""],
     ["/en/about/", "en", "about/"],
-    ["/ko/apps/x/", "ko", "apps/x/"],
+    // サイトの言語でなくなったドイツ語・韓国語の頭も、言語として扱わない（要件 C-03）
+    ["/ko/apps/x/", "ja", "ko/apps/x/"],
     // 日本語は頭を付けないので、/ja/ は言語の頭として扱わない
     ["/ja/x/", "ja", "ja/x/"],
     // サイトの言語でない頭も、言語として扱わない
@@ -40,10 +41,6 @@ test("UT-11 pickLocale：その言語の版があればその言語、なけれ�
   );
   assert.equal(
     pickLocale("en", (l) => l === "ja"),
-    "ja",
-  );
-  assert.equal(
-    pickLocale("de", (l) => l !== "de"),
     "ja",
   );
   assert.equal(
