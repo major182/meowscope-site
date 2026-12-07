@@ -1,0 +1,86 @@
+---
+// トップ（要件 F-PG-01）：事業の一言の紹介と、アプリの一覧
+// 言語ごとのページ（src/pages/index.astro・src/pages/<言語>/index.astro）から使う。文言はページの言語にする（要件 C-03）
+import { localizedHref } from "../i18n/pages";
+import Base from "../layouts/Base.astro";
+import { apps } from "../data/apps";
+import { toLocale, type Locale } from "../i18n/ui";
+
+const text: Record<
+  Locale,
+  { description: string; lead: string; apps: string }
+> = {
+  ja: {
+    description:
+      "MeowScope は、暮らしを少し楽にする小さなアプリを作っています。",
+    lead: "暮らしを少し楽にする、小さなアプリを作っています。",
+    apps: "アプリ",
+  },
+  en: {
+    description:
+      "MeowScope makes small apps that make everyday life a little easier.",
+    lead: "We make small apps that make everyday life a little easier.",
+    apps: "Apps",
+  },
+  de: {
+    description:
+      "MeowScope entwickelt kleine Apps, die den Alltag ein wenig leichter machen.",
+    lead: "Wir entwickeln kleine Apps, die den Alltag ein wenig leichter machen.",
+    apps: "Apps",
+  },
+  ko: {
+    description:
+      "MeowScope는 생활을 조금 더 편하게 해 주는 작은 앱을 만듭니다.",
+    lead: "생활을 조금 더 편하게 해 주는 작은 앱을 만듭니다.",
+    apps: "앱",
+  },
+};
+const locale = toLocale(Astro.currentLocale);
+const t = text[locale];
+---
+
+<Base title="MeowScope" description={t.description}>
+  <h1>MeowScope</h1>
+  <p>{t.lead}</p>
+
+  <h2>{t.apps}</h2>
+  <ul class="apps">
+    {apps.map((app) => (
+      <li>
+        <a href={localizedHref(locale, `apps/${app.slug}/`)}>
+          <img src={app.icon} alt="" width="64" height="64" />
+          <span>
+            <strong>{app.name}</strong>
+            <br />
+            {app.summary[locale]}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .apps {
+    list-style: none;
+    padding: 0;
+  }
+  .apps a {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .apps img {
+    flex: none;
+    border-radius: 14px;
+  }
+  .apps strong {
+    color: var(--accent);
+  }
+</style>

@@ -1,7 +1,12 @@
 ---
 // すべてのページの共通の外枠（要件 F-NV-01）
-// 上部：運営の名前とトップへのリンク。下部：運営者の情報・事業の連絡へのリンクと著作権の表示
+// 上部：運営の名前とトップへのリンク、言語の切り替え。下部：運営者の情報・事業の連絡へのリンクと著作権の表示
+// 文言と lang はページの言語にする（要件 C-03・NF-UX-02）。言語は URL から Astro が決める（astro.config.mjs の i18n）
 // スクリプトは使わない（要件 NF-SC-02）。見た目はこのファイルの CSS だけで決める
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+import { versionsOf } from "../i18n/pages";
+import { languageNames, splitLocale, toLocale, ui } from "../i18n/ui";
+
 interface Props {
   /** ページの題名（ブラウザーのタブに出す） */
   title: string;
@@ -15,11 +20,22 @@ interface Props {
 }
 
 const { title, description, noindex = false } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
+const t = ui[locale];
 const fullTitle = title === "MeowScope" ? title : `${title} | MeowScope`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// 同じページのほかの言語の版。翻訳のあるページだけを出す（リンク切れを作らないため。NF-MT-01）
+const { rest } = splitLocale(Astro.url.pathname);
+const versions = noindex
+  ? []
+  : versionsOf(rest).map((l) => ({
+      locale: l,
+      href: getRelativeLocaleUrl(l, rest),
+    }));
 ---
 
-<html lang="ja">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -31,14 +47,46 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     ) : (
       <link rel="canonical" href={canonical} />
     )}
+    {
+      /* 検索エンジンに、同じページのほかの言語の版を知らせる（hreflang）。既定は日本語の版 */
+      versions.length > 1 &&
+        versions.map((v) => (
+          <link
+            rel="alternate"
+            hreflang={v.locale}
+            href={getAbsoluteLocaleUrl(v.locale, rest)}
+          />
+        ))
+    }
+    {versions.length > 1 && versions.some((v) => v.locale === "ja") && (
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={getAbsoluteLocaleUrl("ja", rest)}
+      />
+    )}
     <link rel="icon" type="image/png" href="/favicon.png" />
   </head>
   <body>
     <header class="site-header">
       <div class="inner">
-        <a class="brand" href="/">
+        <a class="brand" href={getRelativeLocaleUrl(locale)}>
           MeowScope
         </a>
+        {versions.length > 1 && (
+          <nav class="languages" aria-label={t.languageNav}>
+            {versions.map((v) => (
+              <a
+                href={v.href}
+                hreflang={v.locale}
+                lang={v.locale}
+                aria-current={v.locale === locale ? "page" : undefined}
+              >
+                {languageNames[v.locale]}
+              </a>
+            ))}
+          </nav>
+        )}
       </div>
     </header>
     <main class="inner">
@@ -46,9 +94,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </main>
     <footer class="site-footer">
       <div class="inner">
-        <nav aria-label="運営者の情報">
-          <a href="/about/">運営者の情報</a>
-          <a href="/contact/">事業の連絡</a>
+        <nav aria-label={t.footerNav}>
+          <a href={getRelativeLocaleUrl(locale, "about/")}>{t.about}</a>
+          <a href={getRelativeLocaleUrl(locale, "contact/")}>{t.contact}</a>
         </nav>
         <p>&copy; 2026 MeowScope</p>
       </div>
@@ -84,7 +132,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     background: var(--bg);
     color: var(--text);
     font-family:
-      system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo",
+      "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     line-height: 1.8;
     /* 長い英数字（メールアドレスなど）で横にはみ出さない（NF-UX-01） */
     overflow-wrap: anywhere;
@@ -126,8 +175,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     background: var(--surface);
   }
   .site-header .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
     padding-top: 12px;
     padding-bottom: 12px;
+  }
+  .languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 0.9rem;
+  }
+  .languages a[aria-current="page"] {
+    color: var(--text);
+    font-weight: bold;
+    text-decoration: none;
   }
   .brand {
     font-weight: bold;

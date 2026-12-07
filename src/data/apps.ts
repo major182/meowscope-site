@@ -1,35 +1,38 @@
 // アプリの一覧（要件 F-PG-01・NF-MT-02）
-// アプリを足すときは、ここに1つ足し、src/pages/apps/<slug>/ にページを置く
+// アプリを足すときは、ここに1つ足し、src/pages/apps/<slug>/（日本語）と
+// src/pages/<言語>/apps/<slug>/（ほかの言語）にページを置く
+import type { AppPageKey, Locale } from "../i18n/ui";
 
 export interface AppInfo {
   /** URL に使う名前（英小文字とハイフン。要件 BR-01） */
   slug: string;
   /** アプリの名前 */
   name: string;
-  /** 一覧に出す一言の説明 */
-  summary: string;
+  /** 一覧に出す一言の説明（言語ごと） */
+  summary: Record<Locale, string>;
   /** アイコンの画像（public の下の場所） */
   icon: string;
+  /**
+   * 置くページの種類と並び（アプリのページどうしのリンク。要件 F-NV-01）。
+   * アカウントのないアプリは accountDeletion を置かないなど、アプリごとに違う
+   */
+  pages: AppPageKey[];
 }
 
 export const apps: AppInfo[] = [
   {
     slug: "meowscope",
     name: "MeowScope",
-    summary:
-      "猫のご飯・水・トイレ・体重などを記録し、いっしょに暮らす人と共有して、体調の変化に気づくためのアプリ",
+    summary: {
+      ja: "猫のご飯・水・トイレ・体重などを記録し、いっしょに暮らす人と共有して、体調の変化に気づくためのアプリ",
+      en: "An app to record your cat's meals, water, litter box, weight and more, share them with the people you live with, and notice changes in their health",
+      de: "Eine App, um Futter, Wasser, Katzenklo, Gewicht und mehr Ihrer Katze festzuhalten, mit Ihren Mitbewohnern zu teilen und Veränderungen der Gesundheit zu bemerken",
+      ko: "고양이의 밥·물·화장실·체중 등을 기록하고 함께 사는 사람과 공유하여 건강 변화를 알아차리기 위한 앱",
+    },
     icon: "/apps/meowscope/icon.png",
+    pages: ["app", "support", "privacy", "terms", "accountDeletion"],
   },
 ];
-
-/** アプリのページの中の、ページどうしのリンク（要件 F-NV-01） */
-export const appPages = [
-  { path: "", label: "アプリの説明" },
-  { path: "support/", label: "サポート" },
-  { path: "privacy/", label: "プライバシーポリシー" },
-  { path: "terms/", label: "利用規約" },
-  { path: "account-deletion/", label: "アカウントの削除" },
-] as const;
 
 /** 事業の連絡先（要件 BR-02） */
 export const contactEmail = "contact@meowscope.dev";
