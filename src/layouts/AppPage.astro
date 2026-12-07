@@ -5,14 +5,23 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "./Base.astro";
 import { apps } from "../data/apps";
-import { appPagePaths, toLocale, ui } from "../i18n/ui";
+import { appPagePaths, splitLocale, toLocale, ui } from "../i18n/ui";
 
 interface Props {
   title?: string;
   description?: string;
   /** アプリの URL の名前（apps.ts の slug） */
   app?: string;
-  frontmatter?: { title: string; description: string; app: string };
+  /**
+   * 法的な文書（プライバシーポリシー・利用規約）か。翻訳の版では、日本語の版が正である注記を出す（要件 C-03）
+   */
+  legal?: boolean;
+  frontmatter?: {
+    title: string;
+    description: string;
+    app: string;
+    legal?: boolean;
+  };
 }
 
 const props = Astro.props;
@@ -27,6 +36,12 @@ if (!app) {
 const locale = toLocale(Astro.currentLocale);
 const t = ui[locale];
 const base = getRelativeLocaleUrl(locale, `apps/${app.slug}/`);
+const legal = props.legal ?? props.frontmatter?.legal ?? false;
+// 日本語の版の URL（言語の頭を除いた場所に、日本語の頭＝なしを付ける）
+const japanese = getRelativeLocaleUrl(
+  "ja",
+  splitLocale(Astro.url.pathname).rest,
+);
 ---
 
 <Base title={t.appTitle(title, app.name)} description={description}>
@@ -53,6 +68,14 @@ const base = getRelativeLocaleUrl(locale, `apps/${app.slug}/`);
     </ul>
   </nav>
   <h1>{title}</h1>
+  {legal && locale !== "ja" && (
+    <p class="notice">
+      {t.legalNotice}{" "}
+      <a href={japanese} hreflang="ja">
+        {t.legalNoticeLink}
+      </a>
+    </p>
+  )}
   <slot />
 </Base>
 

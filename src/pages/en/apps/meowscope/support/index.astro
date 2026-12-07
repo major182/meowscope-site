@@ -1,0 +1,77 @@
+---
+// サポート（要件 F-PG-08）の英語の版。中身は日本語の版に合わせる。
+// アプリは日本語だけなので、画面の言葉は日本語を添える
+import AppPage from "../../../../../layouts/AppPage.astro";
+import Faq from "../../../../../components/Faq.astro";
+import { supportEmail } from "../../../../../data/apps";
+---
+
+<AppPage
+  app="meowscope"
+  title="Support"
+  description="Frequently asked questions about MeowScope and how to contact us."
+>
+  <p>
+    The app is available in Japanese only. Screen labels are shown below in
+    Japanese, with an English translation.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <Faq question="I forgot my password">
+    <p>
+      On the login screen, tap "Reset password" (パスワード再発行) to send a
+      verification code to your registered email address. Enter the code (valid
+      for 15 minutes) and choose a new password. The email is sent from
+      noreply@meowscope.dev. If it does not arrive, please also check your spam
+      folder.
+    </p>
+  </Faq>
+
+  <Faq question="Records do not appear on the devices of the people I live with">
+    <p>
+      Records are shared when the device is connected to the internet. Please
+      check that both devices can connect. You can also share right away from
+      "Sync status" (同期の状態) in the settings.
+    </p>
+  </Faq>
+
+  <Faq question="I do not receive notifications">
+    <p>
+      In the app's settings, open "Notification settings" (通知の設定) and check
+      that the notifications you want are turned on. On Android, please also
+      check that notifications for the app are allowed in the device settings.
+    </p>
+  </Faq>
+
+  <Faq question="I want to delete my account">
+    <p>
+      Please see the
+      <a href="/en/apps/meowscope/account-deletion/">Account deletion</a>
+      page.
+    </p>
+  </Faq>
+
+  <h2>Contact us</h2>
+  <p>
+    If the above does not solve your problem, please contact us at the following
+    email address. You may write in English.
+  </p>
+  <p>
+    <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
+  </p>
+  <p>Including the following helps us look into it faster.</p>
+  <ul>
+    <li>
+      The app version (shown at the bottom left of the login screen or on the
+      settings screen)
+    </li>
+    <li>Your device (Android or Windows, model and OS version)</li>
+    <li>The "inquiry number" (問い合わせ番号) shown on the error screen</li>
+    <li>What happened and what you were doing at the time</li>
+    <li>
+      If possible, the file saved with "Save log" (ログを保存する) under
+      "Contact" (問い合わせ) in the app's settings
+    </li>
+  </ul>
+</AppPage>

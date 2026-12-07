@@ -2,7 +2,7 @@
 // 翻訳のないページへリンクして切らさないよう、ページのファイルの一覧（src/pages の下）から、
 // 組み立てのときに、ある URL の一覧を作る
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { defaultLocale, locales, type Locale } from "./ui";
+import { locales, pickLocale, type Locale } from "./ui";
 
 /** サイトにあるページの URL（例：/en/about/、/apps/meowscope/privacy/） */
 export const pageUrls = new Set(
@@ -25,7 +25,7 @@ export function hasPage(locale: Locale, rest: string): boolean {
  */
 export function localizedHref(locale: Locale, rest: string): string {
   return getRelativeLocaleUrl(
-    hasPage(locale, rest) ? locale : defaultLocale,
+    pickLocale(locale, (l) => hasPage(l, rest)),
     rest,
   );
 }

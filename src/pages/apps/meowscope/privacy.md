@@ -3,6 +3,7 @@
 # 内容はアプリ MeowScope の要件定義書・ログ設計書・デプロイ設計書に合わせる。アプリの扱いが変わったら、同じ時期に直して改定日を書く
 layout: ../../../layouts/AppPage.astro
 app: meowscope
+legal: true
 title: プライバシーポリシー
 description: MeowScope が扱う情報と、その使い方・保存・削除についての方針です。
 ---
