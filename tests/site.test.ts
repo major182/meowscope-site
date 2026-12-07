@@ -51,7 +51,7 @@ test("UT-01 HTML のページが1つ以上ある", () => {
 
 for (const { path, url, html } of pages) {
   test(`UT-02 ${path}：URL の言語のページとして書かれている（NF-UX-02・C-03）`, () => {
-    // 404 は 1 枚だけで、日本語を先頭に 4 つの言語を並べる
+    // 404 は 1 枚だけで、日本語を先頭に英語を並べる
     const locale = url === "/404.html" ? "ja" : localeOf(url);
     assert.match(html, new RegExp(`<html[^>]*\\slang="${locale}"`));
   });
@@ -180,7 +180,8 @@ for (const { path, url, html } of pages) {
     const own = alternatesOf(html);
     if (own.size === 0) return; // 翻訳のないページ・404 は出さない
     assert.equal(own.get(localeOf(url)), url, "自分自身が一覧にない");
-    assert.equal(own.get("x-default"), own.get("ja"), "既定は日本語の版");
+    // どの言語にも当たらない人には英語の版を見せる（要件 C-03）
+    assert.equal(own.get("x-default"), own.get("en"), "既定は英語の版");
     for (const [lang, target] of own) {
       if (lang === "x-default") continue;
       const other = pages.find((p) => p.url === target);
@@ -209,6 +210,38 @@ for (const { path, url, html } of pages) {
       assert.doesNotMatch(html, notice);
     } else {
       assert.match(html, notice);
+    }
+  });
+}
+
+test("UT-13 サイトマップに 404 以外のすべてのページが載り、robots.txt がその場所を知らせる（NF-MT-03）", () => {
+  const sitemap = readFileSync(join(dist, "sitemap-0.xml"), "utf8");
+  const listed = new Set(
+    [...sitemap.matchAll(/<loc>https:\/\/meowscope\.dev([^<]*)<\/loc>/g)].map(
+      (m) => m[1] ?? "",
+    ),
+  );
+  const expected = pages
+    .filter((p) => p.url !== "/404.html")
+    .map((p) => p.url)
+    .sort();
+  assert.deepEqual([...listed].sort(), expected);
+  const robots = readFileSync(join(dist, "robots.txt"), "utf8");
+  assert.match(
+    robots,
+    /^Sitemap: https:\/\/meowscope\.dev\/sitemap-index\.xml$/m,
+  );
+  assert.ok(existsSync(join(dist, "sitemap-index.xml")));
+});
+
+for (const { path, html } of pages) {
+  test(`UT-14 ${path}：共有したときの表示（OGP）の題名・説明・画像がある（NF-MT-03）`, () => {
+    for (const property of ["og:title", "og:description", "og:image"]) {
+      assert.match(
+        html,
+        new RegExp(`<meta property="${property}" content="[^"]+"`),
+        property,
+      );
     }
   });
 }

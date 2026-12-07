@@ -15,12 +15,9 @@ MeowScope (the "Operator") sets out the following policy regarding the informati
 | Type | Details |
 |---|---|
 | Account information | Email address, password (stored in a form that cannot be reversed), name, icon image |
-| Cat information | Name, date of birth, sex, photos, chronic conditions |
-| Records | Type and date/time of each record, details (amount, clinic name, next scheduled date, etc.), notes, photos, the name used when posting |
-| Home information | Home name, members, invitation links (they expire after 60 minutes) |
-| Settings | Notification settings, settings such as widget buttons |
-| Error information | Details of errors that occurred in the App, OS type and version, App version, date and time, inquiry number. Text that looks like an email address is masked before sending |
-| Communication logs | Date/time, type and result of communication with the server, a number identifying the user, inquiry number. Email addresses, passwords and record contents are not kept |
+| Cat information and records | Cat profiles, health records, notes, photos |
+| Home information | Home name and members |
+| Error and communication logs | Error details, OS and App versions, date/time and result of communication. Record contents and passwords are not included |
 | Inquiries | The email address and content of your inquiry |
 
 We do not collect the following: location information, the device's contacts, or advertising identifiers. We also do not use usage analytics or advertising.
@@ -35,15 +32,13 @@ We do not collect the following: location information, the device's contacts, or
 
 ## 3. Where and how long information is stored
 
-- Information is stored on the user's device and on a server managed by the Operator (in Japan). Communication is encrypted (HTTPS)
-- On the device, login information is kept in the OS's secure storage
-- Information is stored until you delete your account. Deleted data is kept with a deletion mark for 90 days so that other devices learn of the deletion, and is then completely removed
-- Server data is backed up daily, and 7 days of backups are kept
-- Communication logs and error information are removed from the oldest once they exceed a certain amount
+- Information is stored on the user's device and on a server managed by the Operator (in Japan)
+- Information is stored until you delete your account. For how long it takes to be removed after deletion, see the [Account deletion](/en/apps/meowscope/account-deletion/) page
+- Error and communication logs are kept for as long as needed for investigation and removed from the oldest
 
 ## 4. Provision to third parties and outsourcing
 
-Except as required by law, we do not provide information to third parties without the user's consent. To provide the service, we entrust the handling of information to the following companies.
+Except as required by law, we do not provide information to third parties without the user's consent. To provide the service, we entrust the handling of information to the following companies, all of which are located in the United States. Information on the personal data protection system of the United States is available on the [website of the Personal Information Protection Commission of Japan](https://www.ppc.go.jp/personalinfo/legal/kaiseihogohou/#gaikoku) (in Japanese).
 
 | Company | What we entrust | Information handled |
 |---|---|---|
@@ -51,9 +46,9 @@ Except as required by law, we do not provide information to third parties withou
 | Cloudflare, Inc. (USA) | Receiving and forwarding inquiry emails, managing the domain name | Email address and content of inquiries |
 | Tailscale Inc. (USA) | Providing the network route connecting the devices of current users of the App and the server | Network route information (record contents are encrypted and not visible) |
 
-## 5. Sending to generative AI
+## 5. Security measures
 
-Currently, the App does not send information to generative AI. If we add such a feature, we will revise this policy, and information will be sent only when the user performs an action (photos will not be sent).
+The Operator takes necessary and appropriate measures, such as encrypted communication (HTTPS), to prevent leakage, loss or damage of the information it handles.
 
 ## 6. Deletion, disclosure and correction
 
@@ -69,3 +64,4 @@ If the information handled by the App or how it is used changes, we will revise 
 [support@meowscope.dev](mailto:support@meowscope.dev)
 
 Established: November 24, 2026
+Revised: December 7, 2026

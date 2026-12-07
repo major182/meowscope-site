@@ -1,0 +1,5 @@
+# すべての検索エンジンに、すべてのページを見てよいと知らせ、ページの一覧（サイトマップ）の場所を書く
+User-agent: *
+Allow: /
+
+Sitemap: https://meowscope.dev/sitemap-index.xml

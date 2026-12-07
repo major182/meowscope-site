@@ -1,5 +1,5 @@
 ---
-// 事業の連絡（要件 F-PG-03）。アプリの問い合わせは各アプリのページへ案内する（要件 BR-02）
+// お問い合わせ（要件 F-PG-03）。事業の連絡先を示し、アプリの問い合わせは各アプリのページへ案内する（要件 BR-02）
 // 言語ごとのページから使う。文言はページの言語にする（要件 C-03）
 import { localizedHref } from "../i18n/pages";
 import Base from "../layouts/Base.astro";
@@ -17,7 +17,7 @@ const text: Record<
   }
 > = {
   ja: {
-    description: "MeowScope への事業のご連絡先です。",
+    description: "MeowScope へのお問い合わせ先です。",
     business:
       "お仕事のご相談など、事業についてのご連絡は、次のメールアドレスへお送りください。",
     apps: "アプリについてのお問い合わせ",
@@ -26,30 +26,13 @@ const text: Record<
     support: (app) => `${app} のサポート`,
   },
   en: {
-    description: "Contact address for business inquiries to MeowScope.",
+    description: "How to contact MeowScope.",
     business:
       "For business inquiries such as work requests, please email the following address.",
     apps: "Questions about apps",
     appsLead:
       "Questions about how to use an app or about problems are handled on each app's support page.",
     support: (app) => `${app} support`,
-  },
-  de: {
-    description: "Kontaktadresse für geschäftliche Anfragen an MeowScope.",
-    business:
-      "Für geschäftliche Anfragen, etwa zu Aufträgen, schreiben Sie bitte an die folgende E-Mail-Adresse.",
-    apps: "Fragen zu Apps",
-    appsLead:
-      "Fragen zur Bedienung oder zu Fehlern einer App beantworten wir über die Support-Seite der jeweiligen App.",
-    support: (app) => `Support für ${app}`,
-  },
-  ko: {
-    description: "MeowScope에 대한 사업 문의처입니다.",
-    business: "업무 상담 등 사업에 관한 연락은 아래 이메일 주소로 보내 주세요.",
-    apps: "앱에 관한 문의",
-    appsLead:
-      "앱 사용 방법이나 오류에 관한 문의는 각 앱의 지원 페이지에서 받고 있습니다.",
-    support: (app) => `${app} 지원`,
   },
 };
 const locale = toLocale(Astro.currentLocale);

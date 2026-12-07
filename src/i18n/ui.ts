@@ -1,8 +1,8 @@
 // サイトの言語と、共通の外枠の文言（要件 C-03・NF-I18N-01）
 // 言語の URL は Astro の標準の多言語の仕組み（astro.config.mjs の i18n）で決める。
-// 日本語は頭に何も付けず（今までの URL を変えないため。BR-06）、ほかは /en/・/de/・/ko/ を付ける
+// 日本語は頭に何も付けず（今までの URL を変えないため。BR-06）、英語は /en/ を付ける
 
-export const locales = ["ja", "en", "de", "ko"] as const;
+export const locales = ["ja", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "ja";
 
@@ -10,8 +10,6 @@ export const defaultLocale: Locale = "ja";
 export const languageNames: Record<Locale, string> = {
   ja: "日本語",
   en: "English",
-  de: "Deutsch",
-  ko: "한국어",
 };
 
 /** Astro.currentLocale（言語の頭の付かないページは undefined のことがある）を、サイトの言語にする */
@@ -35,7 +33,7 @@ export const appPagePaths: Record<AppPageKey, string> = {
 interface UiText {
   /** 下部の、運営者の情報へのリンク */
   about: string;
-  /** 下部の、事業の連絡へのリンク */
+  /** 下部の、お問い合わせ（事業の連絡とアプリのサポートの案内）へのリンク */
   contact: string;
   /**
    * 下部の、特定商取引法に基づく表記へのリンク（要件 F-PG-14）。
@@ -62,7 +60,7 @@ interface UiText {
 export const ui: Record<Locale, UiText> = {
   ja: {
     about: "運営者の情報",
-    contact: "事業の連絡",
+    contact: "お問い合わせ",
     commerceLaw: "特定商取引法に基づく表記",
     footerNav: "運営者の情報",
     languageNav: "言語",
@@ -80,7 +78,7 @@ export const ui: Record<Locale, UiText> = {
   },
   en: {
     about: "About the operator",
-    contact: "Business inquiries",
+    contact: "Contact",
     commerceLaw: "Legal notice under Japanese law (in Japanese)",
     footerNav: "Operator information",
     languageNav: "Language",
@@ -96,44 +94,6 @@ export const ui: Record<Locale, UiText> = {
     legalNotice:
       "This is a translation for reference. The Japanese version is the official version, and if there is any difference between the two, the Japanese version prevails.",
     legalNoticeLink: "Read the Japanese version",
-  },
-  de: {
-    about: "Über den Betreiber",
-    contact: "Geschäftliche Anfragen",
-    commerceLaw: "Rechtliche Angaben nach japanischem Recht (auf Japanisch)",
-    footerNav: "Angaben zum Betreiber",
-    languageNav: "Sprache",
-    appNav: (app) => `Seiten zu ${app}`,
-    appTitle: (title, app) => `${title} (${app})`,
-    appPages: {
-      app: "Über die App",
-      support: "Support",
-      privacy: "Datenschutzerklärung",
-      terms: "Nutzungsbedingungen",
-      accountDeletion: "Konto löschen",
-    },
-    legalNotice:
-      "Dies ist eine Übersetzung zur Information. Maßgeblich ist die japanische Fassung; bei Abweichungen gilt die japanische Fassung.",
-    legalNoticeLink: "Japanische Fassung lesen",
-  },
-  ko: {
-    about: "운영자 정보",
-    contact: "사업 문의",
-    commerceLaw: "일본 특정상거래법에 따른 표기 (일본어)",
-    footerNav: "운영자 정보",
-    languageNav: "언어",
-    appNav: (app) => `${app} 페이지`,
-    appTitle: (title, app) => `${title} (${app})`,
-    appPages: {
-      app: "앱 소개",
-      support: "지원",
-      privacy: "개인정보 처리방침",
-      terms: "이용약관",
-      accountDeletion: "계정 삭제",
-    },
-    legalNotice:
-      "이 문서는 참고용 번역입니다. 일본어판이 정본이며, 내용에 차이가 있는 경우 일본어판이 우선합니다.",
-    legalNoticeLink: "일본어판 보기",
   },
 };
 
