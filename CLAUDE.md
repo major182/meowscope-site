@@ -15,6 +15,7 @@
 |---|---|
 | サイトの組み立て | Astro 7.4.13（静的なサイトとして書き出す） |
 | 実行環境（組み立てだけ） | Node.js 26.13.1（LTS） |
+| サイトマップ | @astrojs/sitemap 3.7.7（Astro の公式の部品） |
 | 公開 | GitHub Pages（GitHub Actions で組み立てて出す）、独自ドメイン `meowscope.dev`（Cloudflare の DNS） |
 
 - **バージョンは数字で明記する**（「最新版」と書かない）。LTS がある技術は最新の LTS、ない技術は最新の安定版を使う

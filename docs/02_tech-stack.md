@@ -32,7 +32,6 @@
 | 実行環境（組み立てだけ） | Node.js | 26.13.1（LTS） | Astro を動かすのに要る。最新の LTS | |
 | 公開 | GitHub Pages | - | 無料で独自ドメインと HTTPS を使える。GitHub Actions で組み立てて出せる | Cloudflare Pages：同じく無料だが、GitHub の中で完結する方を選んだ（利用者の決定） |
 | ドメインと DNS | Cloudflare | - | `meowscope.dev` を取得した場所。DNS も Cloudflare で管理する（C-01） | |
-
 | サイトマップ | @astrojs/sitemap | 3.7.7 | Astro の公式の部品。組み立てのときにページの一覧（`sitemap-index.xml`）を書き出し、日本語と英語の版の対応も載せる（NF-MT-03）。robots.txt は `public/` に置く | 自分で一覧を作る：ページを足すたびに直す手間と漏れが出る |
 | 整形 | Prettier、prettier-plugin-astro | 3.10.1、1.1.2 | 書き方の揺れを機械で直す。Astro の部品も整形できる | |
 | 型の確かめ | @astrojs/check、TypeScript | 0.9.12、6.0.3 | Astro の部品とテストのコードの型を確かめる（`astro check`） | TypeScript 7.0.2：@astrojs/check 0.9.12 が 5・6 にしか対応していない |
