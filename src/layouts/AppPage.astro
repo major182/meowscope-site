@@ -1,8 +1,11 @@
 ---
 // アプリのページの外枠。共通の外枠に、そのアプリのページどうしのリンクを足す（要件 F-NV-01）
 // Markdown のページ（プライバシーポリシーなど）からも使えるよう、frontmatter からも題名を受け取る
+// リンクの文言と行き先は、ページの言語にする（要件 C-03）
+import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "./Base.astro";
-import { appPages, apps } from "../data/apps";
+import { apps } from "../data/apps";
+import { appPagePaths, toLocale, ui } from "../i18n/ui";
 
 interface Props {
   title?: string;
@@ -21,25 +24,29 @@ if (!app) {
   // アプリの名前の書き間違いは、組み立てのときに止める
   throw new Error(`apps.ts にないアプリです：${slug}`);
 }
-const base = `/apps/${app.slug}/`;
+const locale = toLocale(Astro.currentLocale);
+const t = ui[locale];
+const base = getRelativeLocaleUrl(locale, `apps/${app.slug}/`);
 ---
 
-<Base title={`${title}（${app.name}）`} description={description}>
-  <nav class="app-nav" aria-label={`${app.name} のページ`}>
+<Base title={t.appTitle(title, app.name)} description={description}>
+  <nav class="app-nav" aria-label={t.appNav(app.name)}>
     <a class="app-name" href={base}>
       <img src={app.icon} alt="" width="32" height="32" />
       {app.name}
     </a>
     <ul>
-      {appPages.map((p) => (
+      {app.pages.map((key) => (
         <li>
           <a
-            href={base + p.path}
+            href={base + appPagePaths[key]}
             aria-current={
-              Astro.url.pathname === base + p.path ? "page" : undefined
+              Astro.url.pathname === base + appPagePaths[key]
+                ? "page"
+                : undefined
             }
           >
-            {p.label}
+            {t.appPages[key]}
           </a>
         </li>
       ))}

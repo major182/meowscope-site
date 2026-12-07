@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { apps } from "../src/data/apps.ts";
+import { appPagePaths, locales } from "../src/i18n/ui.ts";
 
 const dist = "dist";
 
@@ -17,8 +19,26 @@ function htmlFiles(dir: string): string[] {
   });
 }
 
+/** dist の中のファイルの場所から、そのページの URL を作る（例：dist/about/index.html → /about/） */
+function urlOf(file: string): string {
+  const rel = file.replaceAll("\\", "/").slice(dist.length);
+  return rel.replace(/index\.html$/, "");
+}
+
+/** URL の頭の言語（日本語は頭に何も付かない。要件 C-03） */
+function localeOf(url: string): string {
+  const first = url.split("/")[1] ?? "";
+  return locales.find((l) => l !== "ja" && l === first) ?? "ja";
+}
+
+/** 言語の URL の頭（日本語は空。例：en → /en） */
+function prefixOf(locale: string): string {
+  return locale === "ja" ? "" : `/${locale}`;
+}
+
 const pages = htmlFiles(dist).map((path) => ({
   path,
+  url: urlOf(path),
   html: readFileSync(path, "utf8"),
 }));
 
@@ -29,9 +49,11 @@ test("UT-01 HTML のページが1つ以上ある", () => {
   );
 });
 
-for (const { path, html } of pages) {
-  test(`UT-02 ${path}：日本語のページとして書かれている（NF-UX-02）`, () => {
-    assert.match(html, /<html[^>]*\slang="ja"/);
+for (const { path, url, html } of pages) {
+  test(`UT-02 ${path}：URL の言語のページとして書かれている（NF-UX-02・C-03）`, () => {
+    // 404 は 1 枚だけで、日本語を先頭に 4 つの言語を並べる
+    const locale = url === "/404.html" ? "ja" : localeOf(url);
+    assert.match(html, new RegExp(`<html[^>]*\\slang="${locale}"`));
   });
 
   test(`UT-03 ${path}：スマートフォンの幅に合わせる設定がある（NF-UX-01）`, () => {
@@ -79,42 +101,39 @@ const requiredPages = [
   "apps/meowscope/support/index.html",
 ];
 
-test("UT-06 要件定義書 2章のページがすべてある（F-PG-01〜09）", () => {
-  const missing = requiredPages.filter((p) => !existsSync(join(dist, p)));
+/** 共通のページ（トップ・運営者の情報・事業の連絡）は、すべての言語で置く（要件 C-03） */
+const commonPages = ["index.html", "about/index.html", "contact/index.html"];
+
+test("UT-06 要件定義書 2章のページがすべてある（F-PG-01〜09・C-03）", () => {
+  const all = [
+    ...requiredPages,
+    ...locales
+      .filter((l) => l !== "ja")
+      .flatMap((l) => commonPages.map((p) => `${l}/${p}`)),
+  ];
+  const missing = all.filter((p) => !existsSync(join(dist, p)));
   assert.deepEqual(missing, [], "ないページ");
 });
 
-for (const { path, html } of pages) {
-  test(`UT-07 ${path}：共通の上部と下部のリンクがある（F-NV-01）`, () => {
-    for (const href of ["/", "/about/", "/contact/"]) {
+for (const { path, url, html } of pages) {
+  test(`UT-07 ${path}：共通の上部と下部のリンクが、ページの言語である（F-NV-01・C-03）`, () => {
+    const p = url === "/404.html" ? "" : prefixOf(localeOf(url));
+    for (const href of [`${p}/`, `${p}/about/`, `${p}/contact/`]) {
       assert.ok(html.includes(`href="${href}"`), `${href} へのリンクがない`);
     }
   });
 }
 
-/** アプリのページどうしのリンク（apps.ts の appPages と同じ並び） */
-const meowscopeLinks = [
-  "/apps/meowscope/",
-  "/apps/meowscope/support/",
-  "/apps/meowscope/privacy/",
-  "/apps/meowscope/terms/",
-  "/apps/meowscope/account-deletion/",
-];
-
-for (const { path, html } of pages.filter((p) =>
-  p.path.replaceAll("\\", "/").startsWith(`${dist}/apps/meowscope/`),
-)) {
-  test(`UT-08 ${path}：アプリのページどうしのリンクがある（F-NV-01）`, () => {
-    for (const href of meowscopeLinks) {
+for (const { path, url, html } of pages) {
+  const app = apps.find((a) => url.includes(`/apps/${a.slug}/`));
+  if (!app) continue;
+  test(`UT-08 ${path}：アプリのページどうしのリンクが、ページの言語である（F-NV-01）`, () => {
+    const base = `${prefixOf(localeOf(url))}/apps/${app.slug}/`;
+    for (const key of app.pages) {
+      const href = base + appPagePaths[key];
       assert.ok(html.includes(`href="${href}"`), `${href} へのリンクがない`);
     }
   });
-}
-
-/** dist の中のファイルの場所から、そのページの URL を作る（例：dist/about/index.html → /about/） */
-function urlOf(file: string): string {
-  const rel = file.replaceAll("\\", "/").slice(dist.length);
-  return rel.replace(/index\.html$/, "");
 }
 
 for (const { path, html } of pages) {
@@ -128,6 +147,32 @@ for (const { path, html } of pages) {
     } else {
       assert.equal(canonical, `https://meowscope.dev${urlOf(path)}`);
       assert.doesNotMatch(html, /noindex/);
+    }
+  });
+}
+
+/** ページの hreflang の一覧（言語 → URL） */
+function alternatesOf(html: string): Map<string, string> {
+  return new Map(
+    [
+      ...html.matchAll(
+        /<link rel="alternate" hreflang="([^"]+)" href="https:\/\/meowscope\.dev([^"]*)"/g,
+      ),
+    ].map((m) => [m[1] ?? "", m[2] ?? ""]),
+  );
+}
+
+for (const { path, url, html } of pages) {
+  test(`UT-10 ${path}：ほかの言語の版の案内（hreflang）が、互いに同じ一覧を指す（C-03）`, () => {
+    const own = alternatesOf(html);
+    if (own.size === 0) return; // 翻訳のないページ・404 は出さない
+    assert.equal(own.get(localeOf(url)), url, "自分自身が一覧にない");
+    assert.equal(own.get("x-default"), own.get("ja"), "既定は日本語の版");
+    for (const [lang, target] of own) {
+      if (lang === "x-default") continue;
+      const other = pages.find((p) => p.url === target);
+      assert.ok(other, `${target} がない`);
+      assert.deepEqual(alternatesOf(other.html), own, `${target} の一覧が違う`);
     }
   });
 }
