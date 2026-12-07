@@ -1,0 +1,50 @@
+---
+// よくある質問の 1 問（要件 F-PG-08）。質問ごとに枠で囲み、見出しに Q の印を付けて区切りを分かりやすくする。
+// 言語ごとのサポートのページで同じ見た目にするため、部品にする
+interface Props {
+  /** 質問の文 */
+  question: string;
+}
+const { question } = Astro.props;
+---
+
+<section class="faq">
+  <h3>
+    <span class="q" aria-hidden="true">
+      Q
+    </span>
+    {question}
+  </h3>
+  <slot />
+</section>
+
+<style>
+  .faq {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 4px 16px;
+    margin: 12px 0;
+  }
+  .faq h3 {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    font-size: 1.05rem;
+    margin: 12px 0 4px;
+  }
+  .q {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.85rem;
+  }
+  .faq :global(p) {
+    margin: 4px 0 12px;
+  }
+</style>

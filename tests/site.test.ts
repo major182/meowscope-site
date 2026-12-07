@@ -105,11 +105,17 @@ const requiredPages = [
 const commonPages = ["index.html", "about/index.html", "contact/index.html"];
 
 test("UT-06 要件定義書 2章のページがすべてある（F-PG-01〜09・C-03）", () => {
+  // アプリのページも、アプリの一覧（apps.ts の pages）のものを、すべての言語で置く
+  const appPageFiles = apps.flatMap((app) =>
+    app.pages.map((key) => `apps/${app.slug}/${appPagePaths[key]}index.html`),
+  );
   const all = [
     ...requiredPages,
     ...locales
       .filter((l) => l !== "ja")
-      .flatMap((l) => commonPages.map((p) => `${l}/${p}`)),
+      .flatMap((l) =>
+        [...commonPages, ...appPageFiles].map((p) => `${l}/${p}`),
+      ),
   ];
   const missing = all.filter((p) => !existsSync(join(dist, p)));
   assert.deepEqual(missing, [], "ないページ");
@@ -173,6 +179,29 @@ for (const { path, url, html } of pages) {
       const other = pages.find((p) => p.url === target);
       assert.ok(other, `${target} がない`);
       assert.deepEqual(alternatesOf(other.html), own, `${target} の一覧が違う`);
+    }
+  });
+}
+
+/** 法的な文書（日本語の版が正。要件 C-03）。アプリの一覧の pages のうちの privacy・terms */
+const legalKeys = ["privacy", "terms"] as const;
+
+for (const { path, url, html } of pages) {
+  const app = apps.find((a) => url.includes(`/apps/${a.slug}/`));
+  const key = legalKeys.find(
+    (k) => app && url.endsWith(`/apps/${app.slug}/${appPagePaths[k]}`),
+  );
+  if (!app || !key) continue;
+  test(`UT-12 ${path}：翻訳の版にだけ、日本語の版が正である注記と日本語の版へのリンクがある（C-03）`, () => {
+    const japanese = `/apps/${app.slug}/${appPagePaths[key]}`;
+    const notice = new RegExp(
+      // Astro が見た目のための印（data-astro-cid-…）を付けるので、属性は問わない
+      `<p class="notice"[^>]*>[^<]*<a href="${japanese}" hreflang="ja"`,
+    );
+    if (localeOf(url) === "ja") {
+      assert.doesNotMatch(html, notice);
+    } else {
+      assert.match(html, notice);
     }
   });
 }

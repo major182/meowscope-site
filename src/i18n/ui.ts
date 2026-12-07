@@ -46,6 +46,12 @@ interface UiText {
   /** アプリのページの題名（ブラウザーのタブ） */
   appTitle: (title: string, app: string) => string;
   appPages: Record<AppPageKey, string>;
+  /**
+   * 法的な文書（プライバシーポリシー・利用規約）の翻訳の版に出す注記（要件 C-03）。
+   * 日本語の版が正であることを示し、日本語の版へのリンクの文言を添える
+   */
+  legalNotice: string;
+  legalNoticeLink: string;
 }
 
 export const ui: Record<Locale, UiText> = {
@@ -63,6 +69,8 @@ export const ui: Record<Locale, UiText> = {
       terms: "利用規約",
       accountDeletion: "アカウントの削除",
     },
+    legalNotice: "",
+    legalNoticeLink: "",
   },
   en: {
     about: "About the operator",
@@ -78,6 +86,9 @@ export const ui: Record<Locale, UiText> = {
       terms: "Terms of use",
       accountDeletion: "Account deletion",
     },
+    legalNotice:
+      "This is a translation for reference. The Japanese version is the official version, and if there is any difference between the two, the Japanese version prevails.",
+    legalNoticeLink: "Read the Japanese version",
   },
   de: {
     about: "Über den Betreiber",
@@ -93,6 +104,9 @@ export const ui: Record<Locale, UiText> = {
       terms: "Nutzungsbedingungen",
       accountDeletion: "Konto löschen",
     },
+    legalNotice:
+      "Dies ist eine Übersetzung zur Information. Maßgeblich ist die japanische Fassung; bei Abweichungen gilt die japanische Fassung.",
+    legalNoticeLink: "Japanische Fassung lesen",
   },
   ko: {
     about: "운영자 정보",
@@ -108,6 +122,9 @@ export const ui: Record<Locale, UiText> = {
       terms: "이용약관",
       accountDeletion: "계정 삭제",
     },
+    legalNotice:
+      "이 문서는 참고용 번역입니다. 일본어판이 정본이며, 내용에 차이가 있는 경우 일본어판이 우선합니다.",
+    legalNoticeLink: "일본어판 보기",
   },
 };
 
@@ -124,4 +141,16 @@ export function splitLocale(pathname: string): {
   return found
     ? { locale: found, rest: others.join("/") }
     : { locale: defaultLocale, rest: pathname.replace(/^\//, "") };
+}
+
+/**
+ * リンクの行き先の言語を決める。[locale] の版があればその言語、なければ日本語（正の版）にする
+ * （翻訳を少しずつ足しても、リンクが切れないように。要件 C-03・NF-MT-01）。
+ * ページがあるかどうかは [has] で受け取る（組み立てのときのページの一覧に依存させず、単体テストで確かめるため）
+ */
+export function pickLocale(
+  locale: Locale,
+  has: (l: Locale) => boolean,
+): Locale {
+  return has(locale) ? locale : defaultLocale;
 }

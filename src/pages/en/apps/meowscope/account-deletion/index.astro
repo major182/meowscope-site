@@ -1,0 +1,79 @@
+---
+// アカウントの削除の案内（要件 F-PG-07）の英語の版。中身は日本語の版に合わせる。
+// アプリは日本語だけなので、画面の言葉は日本語を添える
+import AppPage from "../../../../../layouts/AppPage.astro";
+import { supportEmail } from "../../../../../data/apps";
+---
+
+<AppPage
+  app="meowscope"
+  title="Account deletion"
+  description="How to delete your MeowScope account and its data."
+>
+  <p>You can delete your MeowScope account from within the app at any time.</p>
+
+  <h2>Delete in the app</h2>
+  <ol>
+    <li>Open "Settings" (設定) in the app and select "Account" (アカウント)</li>
+    <li>
+      Tap "Delete account" (アカウントを削除). The same button is also on the
+      home setup screen
+    </li>
+    <li>
+      For "Keep the home's records?" (おうちの記録を残しますか？), choose "Keep"
+      (残す) or "Delete" (消す)
+    </li>
+    <li>
+      Confirm the deletion on the confirmation screen. After deletion, you can
+      no longer log in, and this cannot be undone
+    </li>
+  </ol>
+
+  <h2>Data that is deleted</h2>
+  <ul>
+    <li>Account information: email address, password, name, icon</li>
+    <li>Per-account settings (such as widget buttons) and your login state</li>
+    <li>Your membership in the home</li>
+    <li>If you choose "Delete": the records you posted and their photos</li>
+  </ul>
+
+  <h2>Data that remains</h2>
+  <ul>
+    <li>
+      If you choose "Keep": the records and photos you posted remain in the
+      home, under the name you used when posting
+    </li>
+    <li>
+      Data shared with other members, such as the profiles of the home's cats,
+      remains in the home. However, if you are the last member of the home, the
+      home and all data in it (cats, records, photos) are also deleted
+    </li>
+  </ul>
+
+  <h2>When data is removed</h2>
+  <ul>
+    <li>Account information is deleted when you perform the deletion</li>
+    <li>
+      Deleted records and photos are kept on the server with a deletion mark so
+      that the devices of the people you live with also learn of the deletion,
+      and are completely removed after 90 days
+    </li>
+    <li>
+      Data included in server backups (taken daily, kept for 7 days) is removed
+      within 7 days at most
+    </li>
+  </ul>
+
+  <h2>If you cannot use the app</h2>
+  <p>
+    If you cannot use the app (for example, because you uninstalled it), send an
+    email from your registered email address to
+    <a
+      href={`mailto:${supportEmail}?subject=${encodeURIComponent("Account deletion request")}`}
+    >
+      {supportEmail}
+    </a>
+    with the subject "Account deletion request". The home's records will be
+    handled as "Delete".
+  </p>
+</AppPage>

@@ -2,6 +2,7 @@
 # 利用規約（要件 F-PG-06）。一般公開までは下書きと明記する（要件 BR-05。アプリ MeowScope の NF-LG-01）
 layout: ../../../layouts/AppPage.astro
 app: meowscope
+legal: true
 title: 利用規約
 description: MeowScope の利用規約（下書き）です。
 ---

@@ -1,0 +1,81 @@
+---
+// サポート（要件 F-PG-08）のドイツ語の版。中身は日本語の版に合わせる。
+// アプリは日本語だけなので、画面の言葉は日本語を添える
+import AppPage from "../../../../../layouts/AppPage.astro";
+import Faq from "../../../../../components/Faq.astro";
+import { supportEmail } from "../../../../../data/apps";
+---
+
+<AppPage
+  app="meowscope"
+  title="Support"
+  description="Häufige Fragen zu MeowScope und wie Sie uns kontaktieren."
+>
+  <p>
+    Die App ist nur auf Japanisch verfügbar. Bezeichnungen auf dem Bildschirm
+    sind unten auf Japanisch mit deutscher Übersetzung angegeben.
+  </p>
+
+  <h2>Häufige Fragen</h2>
+
+  <Faq question="Ich habe mein Passwort vergessen">
+    <p>
+      Tippen Sie auf dem Anmeldebildschirm auf „Passwort zurücksetzen“
+      (パスワード再発行), um einen Bestätigungscode an Ihre registrierte
+      E-Mail-Adresse zu senden. Geben Sie den Code ein (15 Minuten gültig) und
+      legen Sie ein neues Passwort fest. Die E-Mail kommt von
+      noreply@meowscope.dev. Falls sie nicht ankommt, prüfen Sie bitte auch
+      Ihren Spam-Ordner.
+    </p>
+  </Faq>
+
+  <Faq question="Einträge erscheinen nicht auf den Geräten meiner Mitbewohner">
+    <p>
+      Einträge werden geteilt, wenn das Gerät mit dem Internet verbunden ist.
+      Bitte prüfen Sie, ob beide Geräte eine Verbindung haben. Unter
+      „Synchronisierungsstatus“ (同期の状態) in den Einstellungen können Sie
+      auch sofort teilen.
+    </p>
+  </Faq>
+
+  <Faq question="Ich erhalte keine Benachrichtigungen">
+    <p>
+      Öffnen Sie in den Einstellungen der App die
+      „Benachrichtigungseinstellungen“ (通知の設定) und prüfen Sie, ob die
+      gewünschten Benachrichtigungen eingeschaltet sind. Prüfen Sie unter
+      Android bitte auch, ob Benachrichtigungen für die App in den
+      Geräteeinstellungen erlaubt sind.
+    </p>
+  </Faq>
+
+  <Faq question="Ich möchte mein Konto löschen">
+    <p>
+      Bitte lesen Sie die Seite
+      <a href="/de/apps/meowscope/account-deletion/">Konto löschen</a>.
+    </p>
+  </Faq>
+
+  <h2>Kontakt</h2>
+  <p>
+    Falls Ihr Problem damit nicht gelöst ist, schreiben Sie uns bitte an die
+    folgende E-Mail-Adresse. Sie können auf Englisch schreiben.
+  </p>
+  <p>
+    <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
+  </p>
+  <p>Mit den folgenden Angaben können wir schneller nachsehen.</p>
+  <ul>
+    <li>
+      Die Version der App (unten links auf dem Anmeldebildschirm oder auf dem
+      Einstellungsbildschirm)
+    </li>
+    <li>Ihr Gerät (Android oder Windows, Modell und OS-Version)</li>
+    <li>Die „Anfragenummer“ (問い合わせ番号) auf dem Fehlerbildschirm</li>
+    <li>Was passiert ist und was Sie gerade getan haben</li>
+    <li>
+      Wenn möglich, die Datei, die Sie in den Einstellungen der App unter
+      „Kontakt“ (問い合わせ) mit „Protokoll speichern“ (ログを保存する)
+      gespeichert haben
+    </li>
+  </ul>
+</AppPage>
