@@ -88,7 +88,7 @@ for (const { path, html } of pages) {
   });
 }
 
-/** 要件定義書 2章のページ（F-PG-01〜09）。出来上がりのファイルの場所 */
+/** 要件定義書 2章のページ（F-PG-01〜13）。出来上がりのファイルの場所 */
 const requiredPages = [
   "index.html",
   "about/index.html",
@@ -99,12 +99,16 @@ const requiredPages = [
   "apps/meowscope/terms/index.html",
   "apps/meowscope/account-deletion/index.html",
   "apps/meowscope/support/index.html",
+  "apps/quickworklog/index.html",
+  "apps/quickworklog/support/index.html",
+  "apps/quickworklog/privacy/index.html",
+  "apps/quickworklog/terms/index.html",
 ];
 
 /** 共通のページ（トップ・運営者の情報・事業の連絡）は、すべての言語で置く（要件 C-03） */
 const commonPages = ["index.html", "about/index.html", "contact/index.html"];
 
-test("UT-06 要件定義書 2章のページがすべてある（F-PG-01〜09・C-03）", () => {
+test("UT-06 要件定義書 2章のページがすべてある（F-PG-01〜13・C-03）", () => {
   // アプリのページも、アプリの一覧（apps.ts の pages）のものを、すべての言語で置く
   const appPageFiles = apps.flatMap((app) =>
     app.pages.map((key) => `apps/${app.slug}/${appPagePaths[key]}index.html`),
