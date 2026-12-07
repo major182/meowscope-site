@@ -1,8 +1,10 @@
 ---
-// 運営者の情報（要件 F-PG-02）。載せる範囲は要件 Q-01（今は活動名とメールアドレスだけ）
+// 運営者の情報（要件 F-PG-02）。載せる範囲は要件 Q-01（活動名とメールアドレス。氏名・住所は請求があれば開示）。
+// 有料のものの販売の表示は、特定商取引法に基づく表記（F-PG-14）に分ける
 // 言語ごとのページから使う。文言はページの言語にする（要件 C-03）
 import Base from "../layouts/Base.astro";
 import { contactEmail } from "../data/apps";
+import { localizedHref } from "../i18n/pages";
 import { toLocale, ui, type Locale } from "../i18n/ui";
 
 const text: Record<
@@ -95,5 +97,13 @@ const title = ui[locale].about;
     </tbody>
   </table>
   <p>{t.disclosure}</p>
+  <p>
+    <a
+      href={localizedHref(locale, "tokushoho/")}
+      hreflang={locale === "ja" ? undefined : "ja"}
+    >
+      {ui[locale].commerceLaw}
+    </a>
+  </p>
   <p>{t.appInquiry}</p>
 </Base>

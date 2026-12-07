@@ -1,10 +1,10 @@
 ---
 // すべてのページの共通の外枠（要件 F-NV-01）
-// 上部：運営の名前とトップへのリンク、言語の切り替え。下部：運営者の情報・事業の連絡へのリンクと著作権の表示
+// 上部：運営の名前とトップへのリンク、言語の切り替え。下部：運営者の情報・事業の連絡・特定商取引法に基づく表記へのリンクと著作権の表示
 // 文言と lang はページの言語にする（要件 C-03・NF-UX-02）。言語は URL から Astro が決める（astro.config.mjs の i18n）
 // スクリプトは使わない（要件 NF-SC-02）。見た目はこのファイルの CSS だけで決める
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
-import { versionsOf } from "../i18n/pages";
+import { localizedHref, versionsOf } from "../i18n/pages";
 import { languageNames, splitLocale, toLocale, ui } from "../i18n/ui";
 
 interface Props {
@@ -97,6 +97,13 @@ const versions = noindex
         <nav aria-label={t.footerNav}>
           <a href={getRelativeLocaleUrl(locale, "about/")}>{t.about}</a>
           <a href={getRelativeLocaleUrl(locale, "contact/")}>{t.contact}</a>
+          {/* 表記は日本語の版だけ。ほかの言語のページからは日本語の版へつなぐ（F-PG-14） */}
+          <a
+            href={localizedHref(locale, "tokushoho/")}
+            hreflang={locale === "ja" ? undefined : "ja"}
+          >
+            {t.commerceLaw}
+          </a>
         </nav>
         <p>&copy; 2026 MeowScope</p>
       </div>
