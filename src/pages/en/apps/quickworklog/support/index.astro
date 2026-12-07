@@ -1,0 +1,87 @@
+---
+// サポート（要件 F-PG-11）の英語の版。中身は日本語の版に合わせ、画面の言葉はアプリの英語の表示に合わせる
+import AppPage from "../../../../../layouts/AppPage.astro";
+import Faq from "../../../../../components/Faq.astro";
+import { supportEmail } from "../../../../../data/apps";
+---
+
+<AppPage
+  app="quickworklog"
+  title="Support"
+  description="Frequently asked questions about QuickWorkLog and how to contact us."
+>
+  <h2>Frequently asked questions</h2>
+
+  <Faq question="Can I move my records to a new phone?">
+    <p>
+      Yes. In the settings, under "Data", use "Back up data" to export all data
+      to a single file, then use "Restore from backup" on the new device. Your
+      records are stored only on your device, not on a server, so be sure to
+      back up before changing phones. If you set a password when backing up, the
+      contents are encrypted (if you forget the password, the backup cannot be
+      restored).
+    </p>
+  </Faq>
+
+  <Faq question="I forgot my lock PIN">
+    <p>
+      If you turned on unlocking with fingerprint or face, you can unlock with
+      biometrics. If neither works, the only option is to clear the app's data
+      in the device settings (this also deletes your records).
+    </p>
+  </Faq>
+
+  <Faq question="I don't get reminders when I forget to clock in or out">
+    <p>
+      Check that the reminders are turned on under "Notifications" in the app's
+      settings, and that notifications for the app are allowed in the device
+      settings. Some manufacturers' devices restrict apps from starting in the
+      background (auto-start restrictions). In that case, allow auto-start for
+      this app in the device settings.
+    </p>
+  </Faq>
+
+  <Faq question="Can I get ad removal back without buying it again?">
+    <p>
+      Yes. Your purchase is recorded on Google Play. After reinstalling or
+      changing devices, sign in with the same Google account and tap "Restore
+      purchase" in the settings.
+    </p>
+  </Faq>
+
+  <Faq question="The CSV looks garbled or the columns break in Excel">
+    <p>
+      On the export screen, set the encoding to "UTF-8 with BOM". In regions
+      where Excel uses a comma as the decimal separator, such as Germany, choose
+      "Semicolon" as the separator so the columns stay aligned.
+    </p>
+  </Faq>
+
+  <h2>Contact us</h2>
+  <p>
+    If the above does not solve your problem, contact us from "Feedback and bug
+    reports" under "About" in the app's settings, or by email. When you send
+    from the app, the app name, version and device information are added to the
+    subject and body.
+  </p>
+  <p>
+    <a
+      href={`mailto:${supportEmail}?subject=${encodeURIComponent("[QuickWorkLog] ")}`}
+    >
+      {supportEmail}
+    </a>
+  </p>
+  <p>
+    When writing by email, please start the subject with "[QuickWorkLog]".
+    Including the following helps us look into it faster.
+  </p>
+  <ul>
+    <li>The app version (shown under "Version" in "About" in the settings)</li>
+    <li>Your device model and Android version</li>
+    <li>What happened and what you were doing at the time</li>
+  </ul>
+  <p>
+    You do not need to send the contents of your work records (notes, client
+    names, etc.) for us to look into a problem.
+  </p>
+</AppPage>

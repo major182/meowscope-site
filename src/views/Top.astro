@@ -50,7 +50,7 @@ const t = text[locale];
         <a href={localizedHref(locale, `apps/${app.slug}/`)}>
           <img src={app.icon} alt="" width="64" height="64" />
           <span>
-            <strong>{app.name}</strong>
+            <strong>{app.name[locale]}</strong>
             <br />
             {app.summary[locale]}
           </span>

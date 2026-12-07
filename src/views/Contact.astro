@@ -70,7 +70,7 @@ const title = ui[locale].contact;
     {apps.map((app) => (
       <li>
         <a href={localizedHref(locale, `apps/${app.slug}/support/`)}>
-          {t.support(app.name)}
+          {t.support(app.name[locale])}
         </a>
       </li>
     ))}
