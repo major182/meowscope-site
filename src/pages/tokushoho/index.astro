@@ -1,0 +1,74 @@
+---
+// 特定商取引法に基づく表記（要件 F-PG-14・Q-01）。日本の法律の表示なので、日本語の版だけを置く（C-03）
+// 有料のもの（アプリ内課金）を売るアプリが増えたら、「販売価格」と「動作環境」の行にそのアプリを足す。
+// 氏名・住所・電話番号は、法律で認められた「請求があれば遅滞なく開示する」形にする（2026-12-07 決定）
+import Base from "../../layouts/Base.astro";
+import { contactEmail } from "../../data/apps";
+
+const title = "特定商取引法に基づく表記";
+---
+
+<Base
+  title={title}
+  description="MeowScope のアプリ内課金についての、特定商取引法に基づく表記です。"
+>
+  <h1>{title}</h1>
+  <table>
+    <tbody>
+      <tr>
+        <th scope="row">販売事業者</th>
+        <td>MeowScope（運営者：major182）</td>
+      </tr>
+      <tr>
+        <th scope="row">運営責任者・所在地・電話番号</th>
+        <td>
+          ご請求があれば、遅滞なく電子メールで開示します。下の連絡先へお知らせください
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">連絡先</th>
+        <td>
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          （お問い合わせはメールで受け付けます）
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">販売するもの</th>
+        <td>
+          アプリ「サクッと勤怠」（QuickWorkLog）の広告の削除（アプリ内課金・買い切り）
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">販売価格</th>
+        <td>アプリの購入の画面に表示する価格（税込）</td>
+      </tr>
+      <tr>
+        <th scope="row">商品代金以外に必要な料金</th>
+        <td>アプリのダウンロードと利用に必要なインターネットの通信料</td>
+      </tr>
+      <tr>
+        <th scope="row">支払いの方法と時期</th>
+        <td>Google Play が定める方法で、購入のときにお支払いいただきます</td>
+      </tr>
+      <tr>
+        <th scope="row">引き渡しの時期</th>
+        <td>お支払いが済んだ時点から、すぐに使えます</td>
+      </tr>
+      <tr>
+        <th scope="row">返品・キャンセル</th>
+        <td>
+          デジタルの商品のため、購入の後の返品・キャンセルはお受けしません。返金は
+          Google Play の返金の方針に従います
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">動作環境</th>
+        <td>Android 7.1.1 以上</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    各アプリの利用の条件は、アプリのページの利用規約をご覧ください（
+    <a href="/apps/quickworklog/terms/">サクッと勤怠の利用規約</a>）。
+  </p>
+</Base>

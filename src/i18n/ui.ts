@@ -37,6 +37,11 @@ interface UiText {
   about: string;
   /** 下部の、事業の連絡へのリンク */
   contact: string;
+  /**
+   * 下部の、特定商取引法に基づく表記へのリンク（要件 F-PG-14）。
+   * 表記は日本語の版だけなので、ほかの言語では日本語のページだと分かる名前にする
+   */
+  commerceLaw: string;
   /** 下部のリンクのまとまりの名前（読み上げ用） */
   footerNav: string;
   /** 言語を切り替えるリンクのまとまりの名前（読み上げ用） */
@@ -58,6 +63,7 @@ export const ui: Record<Locale, UiText> = {
   ja: {
     about: "運営者の情報",
     contact: "事業の連絡",
+    commerceLaw: "特定商取引法に基づく表記",
     footerNav: "運営者の情報",
     languageNav: "言語",
     appNav: (app) => `${app} のページ`,
@@ -75,6 +81,7 @@ export const ui: Record<Locale, UiText> = {
   en: {
     about: "About the operator",
     contact: "Business inquiries",
+    commerceLaw: "Legal notice under Japanese law (in Japanese)",
     footerNav: "Operator information",
     languageNav: "Language",
     appNav: (app) => `${app} pages`,
@@ -93,6 +100,7 @@ export const ui: Record<Locale, UiText> = {
   de: {
     about: "Über den Betreiber",
     contact: "Geschäftliche Anfragen",
+    commerceLaw: "Rechtliche Angaben nach japanischem Recht (auf Japanisch)",
     footerNav: "Angaben zum Betreiber",
     languageNav: "Sprache",
     appNav: (app) => `Seiten zu ${app}`,
@@ -111,6 +119,7 @@ export const ui: Record<Locale, UiText> = {
   ko: {
     about: "운영자 정보",
     contact: "사업 문의",
+    commerceLaw: "일본 특정상거래법에 따른 표기 (일본어)",
     footerNav: "운영자 정보",
     languageNav: "언어",
     appNav: (app) => `${app} 페이지`,
