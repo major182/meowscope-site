@@ -52,7 +52,13 @@ const title = ui[locale].contact;
   <ul>
     {apps.map((app) => (
       <li>
-        <a href={localizedHref(locale, `apps/${app.slug}/support/`)}>
+        {/* サポートのページを置かないアプリ（BtGameAudioReceiver など）は、説明のページの問い合わせの案内へ */}
+        <a
+          href={localizedHref(
+            locale,
+            `apps/${app.slug}/${app.pages.includes("support") ? "support/" : ""}`,
+          )}
+        >
           {t.support(app.name[locale])}
         </a>
       </li>

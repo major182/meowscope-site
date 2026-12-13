@@ -17,6 +17,16 @@ export function toLocale(value: string | undefined): Locale {
   return locales.find((l) => l === value) ?? defaultLocale;
 }
 
+/** アプリが動く端末（トップの一覧のグループと印。要件 F-PG-01） */
+export const platforms = ["android", "windows"] as const;
+export type Platform = (typeof platforms)[number];
+
+/** 端末の名前（印に出す）。製品の名前なので、どの言語でも同じ書き方にする */
+export const platformNames: Record<Platform, string> = {
+  android: "Android",
+  windows: "Windows",
+};
+
 /** アプリのページの種類（アプリごとに、どれを置くかを apps.ts で選ぶ） */
 export type AppPageKey =
   "app" | "support" | "privacy" | "terms" | "accountDeletion";
