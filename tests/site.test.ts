@@ -6,7 +6,12 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { apps } from "../src/data/apps.ts";
-import { appPagePaths, locales } from "../src/i18n/ui.ts";
+import {
+  appPagePaths,
+  locales,
+  platformNames,
+  platforms,
+} from "../src/i18n/ui.ts";
 
 const dist = "dist";
 
@@ -103,6 +108,7 @@ const requiredPages = [
   "apps/quickworklog/support/index.html",
   "apps/quickworklog/privacy/index.html",
   "apps/quickworklog/terms/index.html",
+  "apps/btgameaudioreceiver/index.html",
   "tokushoho/index.html",
 ];
 
@@ -243,5 +249,44 @@ for (const { path, html } of pages) {
         property,
       );
     }
+  });
+}
+
+for (const locale of locales) {
+  test(`UT-15 ${locale} のトップ：主な端末のグループに、各アプリが1回だけ、対応する端末の印つきで並ぶ（F-PG-01）`, () => {
+    const top = pages.find((p) => p.url === `${prefixOf(locale)}/`);
+    assert.ok(top, "トップがない");
+    // グループの区切り（section）ごとに、中のアプリのリンクを集める
+    const sections = [
+      ...top.html.matchAll(/<section[^>]*>([\s\S]*?)<\/section>/g),
+    ].map((m) => m[1] ?? "");
+    const used = platforms.filter((p) => apps.some((a) => a.group === p));
+    assert.equal(
+      sections.length,
+      used.length,
+      "アプリのあるグループだけを出す",
+    );
+    used.forEach((platform, i) => {
+      const section = sections[i] ?? "";
+      for (const app of apps) {
+        const href = `${prefixOf(locale)}/apps/${app.slug}/"`;
+        const count = section.split(href).length - 1;
+        assert.equal(
+          count,
+          app.group === platform ? 1 : 0,
+          `${app.slug} in ${platform}`,
+        );
+        if (app.group !== platform) continue;
+        const item = section.slice(section.indexOf(href));
+        const badges = item.slice(0, item.indexOf("</li>"));
+        for (const p of platforms) {
+          assert.equal(
+            badges.includes(`>${platformNames[p]}</span>`),
+            app.platforms.includes(p),
+            `${app.slug} の ${p} の印`,
+          );
+        }
+      }
+    });
   });
 }

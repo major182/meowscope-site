@@ -1,0 +1,104 @@
+---
+// ツール BtGameAudioReceiver の説明（要件 F-PG-15）の英語の版。中身は日本語の版に合わせる
+import AppPage from "../../../../layouts/AppPage.astro";
+import { supportEmail } from "../../../../data/apps";
+
+const releases = "https://github.com/major182/BtGameAudioReceiver/releases";
+const repository = "https://github.com/major182/BtGameAudioReceiver";
+---
+
+<AppPage
+  app="btgameaudioreceiver"
+  title="About the app"
+  description="BtGameAudioReceiver is a Windows tool that receives a game console's Bluetooth audio on your PC and plays it through your PC's speakers or headphones."
+>
+  <p>
+    BtGameAudioReceiver sends the audio of a game console (Nintendo Switch 2) to
+    your Windows PC over Bluetooth and plays it through your PC's speakers or
+    headphones. You don't need a capture card, a line input or an extra
+    receiver: just your PC's built-in Bluetooth and this one tool.
+  </p>
+  <img
+    class="screenshot"
+    src="/apps/btgameaudioreceiver/main-window.png"
+    alt="The window right after launch, with the status, the Start and Stop buttons, the output and the volume"
+    width="376"
+    height="193"
+  />
+
+  <h2>What you can do</h2>
+  <ul>
+    <li>Press "Start" and your game console can find your PC</li>
+    <li>
+      Switch where the audio plays (PC speakers, headphones or Bluetooth
+      earphones) in the window
+    </li>
+    <li>
+      Change the volume in the window. The volume is remembered per output
+    </li>
+    <li>
+      See the current status and, when something goes wrong, what happened and
+      what to do next
+    </li>
+    <li>When you are done, Bluetooth is handed back to Windows</li>
+  </ul>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>A Windows 11 PC with Bluetooth</li>
+    <li>
+      Tested with the Realtek RTL8822C Bluetooth chip (built into the
+      motherboard)
+    </li>
+    <li>The tool's screens are in Japanese only</li>
+  </ul>
+
+  <h2>Price</h2>
+  <p>Free to use, with no ads.</p>
+
+  <h2>How to get it</h2>
+  <p>
+    Download the zip from <a href={releases}>GitHub Releases</a>, extract it
+    anywhere and run <code>BtGameAudioReceiver.exe</code> inside. No
+    installation is needed. For how to use it, see <code>README.txt</code> in
+    the zip and the <a href={repository}>tool's repository</a> (both in
+    Japanese).
+  </p>
+
+  <h2>Notes</h2>
+  <ul>
+    <li>
+      This is a personally developed tool. Please use it at your own risk after
+      understanding how it works
+    </li>
+    <li>
+      While it is running, the tool drives your PC's Bluetooth directly, so you
+      can't use other Bluetooth devices (mouse, keyboard and so on) in Windows
+    </li>
+    <li>
+      The tool is not signed with a certificate, so Windows may show "Windows
+      protected your PC" the first time you run it. Click "More info" and then
+      "Run anyway"
+    </li>
+    <li>
+      Nintendo Switch is a trademark of Nintendo. This tool is unofficial and
+      not affiliated with Nintendo
+    </li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>
+    For questions or problems, please email{" "}
+    <a href={`mailto:${supportEmail}`}>{supportEmail}</a>. Please put
+    "BtGameAudioReceiver" in the subject and include the tool's version and, if
+    you know it, the name of your PC's Bluetooth chip.
+  </p>
+</AppPage>
+
+<style>
+  .screenshot {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+</style>

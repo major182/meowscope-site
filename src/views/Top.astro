@@ -4,27 +4,50 @@
 import { localizedHref } from "../i18n/pages";
 import Base from "../layouts/Base.astro";
 import { apps } from "../data/apps";
-import { toLocale, type Locale } from "../i18n/ui";
+import {
+  platformNames,
+  platforms,
+  toLocale,
+  type Locale,
+  type Platform,
+} from "../i18n/ui";
 
 const text: Record<
   Locale,
-  { description: string; lead: string; apps: string }
+  {
+    description: string;
+    lead: string;
+    apps: string;
+    groups: Record<Platform, string>;
+    platformsLabel: string;
+  }
 > = {
   ja: {
     description:
       "MeowScope は、暮らしを少し楽にする小さなアプリを作っています。",
     lead: "暮らしを少し楽にする、小さなアプリを作っています。",
     apps: "アプリ",
+    groups: { android: "Android 向け", windows: "Windows 向け" },
+    platformsLabel: "対応する端末",
   },
   en: {
     description:
       "MeowScope makes small apps that make everyday life a little easier.",
     lead: "We make small apps that make everyday life a little easier.",
     apps: "Apps",
+    groups: { android: "For Android", windows: "For Windows" },
+    platformsLabel: "Platforms",
   },
 };
 const locale = toLocale(Astro.currentLocale);
 const t = text[locale];
+// 主な端末ごとのグループ（要件 F-PG-01）。アプリのないグループは出さない
+const groups = platforms
+  .map((platform) => ({
+    platform,
+    apps: apps.filter((app) => app.group === platform),
+  }))
+  .filter((g) => g.apps.length > 0);
 ---
 
 <Base title="MeowScope" description={t.description}>
@@ -32,20 +55,30 @@ const t = text[locale];
   <p>{t.lead}</p>
 
   <h2>{t.apps}</h2>
-  <ul class="apps">
-    {apps.map((app) => (
-      <li>
-        <a href={localizedHref(locale, `apps/${app.slug}/`)}>
-          <img src={app.icon} alt="" width="64" height="64" />
-          <span>
-            <strong>{app.name[locale]}</strong>
-            <br />
-            {app.summary[locale]}
-          </span>
-        </a>
-      </li>
-    ))}
-  </ul>
+  {groups.map((group) => (
+    <section>
+      <h3>{t.groups[group.platform]}</h3>
+      <ul class="apps">
+        {group.apps.map((app) => (
+          <li>
+            <a href={localizedHref(locale, `apps/${app.slug}/`)}>
+              <img src={app.icon} alt="" width="64" height="64" />
+              <span>
+                <strong>{app.name[locale]}</strong>
+                <br />
+                {app.summary[locale]}
+                <span class="platforms" aria-label={t.platformsLabel}>
+                  {app.platforms.map((p) => (
+                    <span class="platform">{platformNames[p]}</span>
+                  ))}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
 </Base>
 
 <style>
@@ -68,7 +101,23 @@ const t = text[locale];
     flex: none;
     border-radius: 14px;
   }
+  .apps li + li {
+    margin-top: 12px;
+  }
   .apps strong {
     color: var(--accent);
+  }
+  .platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .platform {
+    padding: 2px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.8em;
+    color: var(--muted);
   }
 </style>

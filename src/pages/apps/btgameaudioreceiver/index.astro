@@ -1,0 +1,101 @@
+---
+// ツール BtGameAudioReceiver の説明（要件 F-PG-15）
+// 内容はツールのリポジトリの README（使える環境・使い方・注意）に合わせる
+import AppPage from "../../../layouts/AppPage.astro";
+import { supportEmail } from "../../../data/apps";
+
+const releases = "https://github.com/major182/BtGameAudioReceiver/releases";
+const repository = "https://github.com/major182/BtGameAudioReceiver";
+---
+
+<AppPage
+  app="btgameaudioreceiver"
+  title="アプリの説明"
+  description="BtGameAudioReceiver は、ゲーム機の Bluetooth の音を PC で受けて、PC のスピーカーやヘッドホンから流す Windows のツールです。"
+>
+  <p>
+    BtGameAudioReceiver は、ゲーム機（Nintendo Switch 2）の音を Bluetooth で
+    Windows の PC に送り、PC のスピーカーやヘッドホンから流すためのツールです。
+    キャプチャーボード・ライン入力・受信機を買い足さず、PC に内蔵の Bluetooth
+    とソフト1本で使えます。
+  </p>
+  <img
+    class="screenshot"
+    src="/apps/btgameaudioreceiver/main-window.png"
+    alt="起動した直後の窓。状態・開始と停止のボタン・出し先・音量が並ぶ"
+    width="376"
+    height="193"
+  />
+
+  <h2>できること</h2>
+  <ul>
+    <li>「開始」を押すだけで、ゲーム機から見つけられる状態になります</li>
+    <li>
+      音の出し先（PC のスピーカー・ヘッドホン、Bluetooth
+      のイヤホン）を、窓の中で切り替えられます
+    </li>
+    <li>窓の中で音量を変えられます。音量は出し先ごとに覚えます</li>
+    <li>
+      今の状態と、うまくいかないときの「何が起きたか・次にやること」を窓に出します
+    </li>
+    <li>使い終わったら、Bluetooth を Windows に戻します</li>
+  </ul>
+
+  <h2>使える環境</h2>
+  <ul>
+    <li>Windows 11 の、Bluetooth 搭載の PC</li>
+    <li>
+      動作を確かめた Bluetooth の部品は、Realtek
+      RTL8822C（マザーボードに内蔵）です
+    </li>
+    <li>ツールの画面は日本語だけです</li>
+  </ul>
+
+  <h2>料金</h2>
+  <p>無料でお使いいただけます。広告はありません。</p>
+
+  <h2>入手の方法</h2>
+  <p>
+    <a href={releases}>GitHub の Releases</a>
+    から zip を受け取り、好きな場所に展開して、中の
+    <code>BtGameAudioReceiver.exe</code>
+    を起動します。インストールは要りません。使い方は、zip の中の
+    <code>README.txt</code> と、<a href={repository}>ツールのリポジトリ</a>
+    の説明をご覧ください。
+  </p>
+
+  <h2>ご注意</h2>
+  <ul>
+    <li>
+      個人の開発のツールです。仕組みを理解したうえで、自己責任でお使いください
+    </li>
+    <li>
+      使っている間は、ツールが PC の Bluetooth を直接動かすため、Windows
+      でほかの Bluetooth 機器（マウス・キーボードなど）を使えません
+    </li>
+    <li>
+      証明書で署名していないため、初めて起動するときに Windows の「PC
+      を保護しました」が出ることがあります。「詳細情報」→「実行」で起動できます
+    </li>
+    <li>
+      Nintendo Switch
+      は任天堂の商標です。本ツールは任天堂とは関係のない、非公式のツールです
+    </li>
+  </ul>
+
+  <h2>お問い合わせ</h2>
+  <p>
+    使い方や不具合のお問い合わせは、
+    <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
+    へお送りください。件名に「BtGameAudioReceiver」と入れ、ツールの版と、お使いの
+    PC の Bluetooth の部品の名前（分かれば）を添えてください。
+  </p>
+</AppPage>
+
+<style>
+  .screenshot {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+</style>
