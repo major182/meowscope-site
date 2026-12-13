@@ -290,3 +290,18 @@ for (const locale of locales) {
     });
   });
 }
+
+for (const locale of locales) {
+  test(`UT-16 ${locale} のお問い合わせ：サポートのページがないアプリは、説明のページへつなぐ（F-PG-03・F-PG-15）`, () => {
+    const contact = pages.find((p) => p.url === `${prefixOf(locale)}/contact/`);
+    assert.ok(contact, "お問い合わせがない");
+    for (const app of apps) {
+      const base = `${prefixOf(locale)}/apps/${app.slug}/`;
+      const expected = app.pages.includes("support") ? `${base}support/` : base;
+      assert.ok(
+        contact.html.includes(`href="${expected}"`),
+        `${app.slug} → ${expected}`,
+      );
+    }
+  });
+}
