@@ -301,6 +301,23 @@ const versions = noindex
     max-width: 100%;
     height: auto;
   }
+  /* アプリの画面の画像。カードやアイコンと同じ縁取りと影を付ける */
+  .screenshot {
+    display: block;
+    margin: 1.2em 0 1.6em;
+    border: 3px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+  }
+  /* 文中のファイル名など。等幅の書体のまま、淡い色の札に載せて本文から見分けやすくする */
+  code {
+    padding: 0.1em 0.45em;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--pop) 22%, var(--surface));
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 0.88em;
+  }
 
   /* ---- 上部 ---- */
   .site-header .inner {
@@ -395,11 +412,13 @@ const versions = noindex
   .site-footer {
     background: var(--line);
     color: var(--bg);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
   }
+  /* 小さい文字を太くすると漢字が潰れるので、下部のリンクは本文と同じ太さにする */
   .site-footer a {
     color: var(--bg);
-    font-weight: 700;
+    font-weight: 500;
+    text-decoration-thickness: 1px;
   }
   .site-footer nav {
     display: flex;
