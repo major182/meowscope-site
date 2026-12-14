@@ -17,6 +17,8 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
+    "@fontsource/fredoka": "5.3.1",
+    "@fontsource/m-plus-rounded-1c": "5.3.1",
     "astro": "7.4.13"
   },
   "devDependencies": {

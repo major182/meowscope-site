@@ -70,6 +70,45 @@ for (const { path, url, html } of pages) {
   });
 }
 
+/** dist/_astro の中の CSS のファイル（Astro が組み立てのときにまとめたもの） */
+const cssFiles = readdirSync(join(dist, "_astro"))
+  .filter((name) => name.endsWith(".css"))
+  .map((name) => ({
+    path: join(dist, "_astro", name),
+    css: readFileSync(join(dist, "_astro", name), "utf8"),
+  }));
+
+for (const { path, html } of pages) {
+  test(`UT-17 ${path}：外部のサイトから CSS・書体を読み込まない（NF-SC-02）`, () => {
+    // <link> で読み込むもの（stylesheet・preconnect・preload など）は、サイトの中だけにする
+    const links = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]);
+    for (const link of links) {
+      if (/rel="(canonical|alternate)"/.test(link)) continue; // 検索エンジン向けの URL の案内で、読み込みではない
+      assert.doesNotMatch(link, /href="(https?:)?\/\//, link);
+    }
+  });
+}
+
+test("UT-17 CSS：書体などの url() は、サイトの中の場所か、埋め込んだデータだけ（NF-SC-02）", () => {
+  // 内側の <style> と、まとめた CSS のファイルの両方を見る
+  const sources = [
+    ...cssFiles.map((f) => ({ name: f.path, css: f.css })),
+    ...pages.map((p) => ({
+      name: p.path,
+      css: [...p.html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+        .map((m) => m[1])
+        .join("\n"),
+    })),
+  ];
+  assert.ok(cssFiles.length > 0, "CSS のファイルがない");
+  for (const { name, css } of sources) {
+    for (const [, url] of css.matchAll(/url\(\s*["']?([^"')]+)/g)) {
+      assert.match(url ?? "", /^(\/(?!\/)|data:)/, `${name}：${url}`);
+    }
+    assert.doesNotMatch(css, /@import\s/, `${name}：@import`);
+  }
+});
+
 /**
  * サイトの中のリンク（/ で始まる href・src）が、dist の中のファイルを指しているか（NF-MT-01）
  * 外のサイトへのリンクとメールのリンクは、相手の都合で変わるので確かめない
