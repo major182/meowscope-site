@@ -45,9 +45,9 @@ const japanese = getRelativeLocaleUrl(
 ---
 
 <Base title={t.appTitle(title, app.name[locale])} description={description}>
-  <nav class="app-nav" aria-label={t.appNav(app.name[locale])}>
+  <nav slot="before" class="app-nav" aria-label={t.appNav(app.name[locale])}>
     <a class="app-name" href={base}>
-      <img src={app.icon} alt="" width="32" height="32" />
+      <img src={app.icon} alt="" width="48" height="48" />
       {app.name[locale]}
     </a>
     <ul>
@@ -80,32 +80,75 @@ const japanese = getRelativeLocaleUrl(
 </Base>
 
 <style>
+  /* アプリの名前と、ページの切り替えのタブ。紙（.sheet）の上に置く */
   .app-nav {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: 12px 0 24px;
   }
   .app-name {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-weight: bold;
+    gap: 12px;
+    color: var(--text);
+    font-size: 1.3rem;
+    font-weight: 800;
     text-decoration: none;
   }
   .app-name img {
-    border-radius: 8px;
+    border: 3px solid var(--line);
+    border-radius: 14px;
   }
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
+    gap: 8px;
     list-style: none;
     padding: 0;
-    margin: 8px 0 0;
-    font-size: 0.95rem;
+    margin: 0;
   }
-  a[aria-current="page"] {
+  li + li {
+    margin-top: 0;
+  }
+  ul a {
+    display: block;
+    padding: 4px 16px;
+    border: 3px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
     color: var(--text);
-    font-weight: bold;
+    font-size: 0.9rem;
+    font-weight: 700;
     text-decoration: none;
+    box-shadow: 3px 3px 0 var(--line);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
+  }
+  ul a:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--line);
+  }
+  /* 今いるページのタブは、差し色で塗り、押し込んだ形にする。
+     「ul a」より強くするため、同じく ul から書く（Astro が部品の CSS に付ける印の分も数がそろう） */
+  ul a[aria-current="page"] {
+    background: var(--pop);
+    color: var(--ink);
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+  ul a[aria-current="page"]:hover {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+  /* 狭い画面では、タブが場所を取りすぎないよう小さくする（NF-UX-01） */
+  @media (max-width: 480px) {
+    ul a {
+      padding: 2px 12px;
+      font-size: 0.82rem;
+    }
   }
 </style>

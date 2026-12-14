@@ -16,6 +16,8 @@ const text: Record<
   Locale,
   {
     description: string;
+    eyebrow: string;
+    headline: string[];
     lead: string;
     apps: string;
     groups: Record<Platform, string>;
@@ -25,7 +27,9 @@ const text: Record<
   ja: {
     description:
       "MeowScope は、暮らしを少し楽にする小さなアプリを作っています。",
-    lead: "暮らしを少し楽にする、小さなアプリを作っています。",
+    eyebrow: "Small apps for everyday life",
+    headline: ["暮らしを少し楽にする、", "小さなアプリを。"],
+    lead: "MeowScope は、毎日のちょっとした記録や手間を軽くするアプリを、一つずつ丁寧に作っています。",
     apps: "アプリ",
     groups: { android: "Android 向け", windows: "Windows 向け" },
     platformsLabel: "対応する端末",
@@ -33,7 +37,9 @@ const text: Record<
   en: {
     description:
       "MeowScope makes small apps that make everyday life a little easier.",
-    lead: "We make small apps that make everyday life a little easier.",
+    eyebrow: "Small apps for everyday life",
+    headline: ["Small apps that make", "everyday life easier."],
+    lead: "MeowScope builds apps that lighten everyday records and chores, carefully, one at a time.",
     apps: "Apps",
     groups: { android: "For Android", windows: "For Windows" },
     platformsLabel: "Platforms",
@@ -50,9 +56,19 @@ const groups = platforms
   .filter((g) => g.apps.length > 0);
 ---
 
-<Base title="MeowScope" description={t.description}>
-  <h1>MeowScope</h1>
-  <p>{t.lead}</p>
+<Base bare title="MeowScope" description={t.description}>
+  {/* 大きな帯（ページの見出しの飾りで、章の区切りではないので section にしない）。見出しの文は、狭い画面でも区切りのよい所で折り返すよう、句ごとに分ける */}
+  <div class="hero">
+    <p class="eyebrow" lang="en">
+      {t.eyebrow}
+    </p>
+    <h1>
+      {t.headline.map((line) => (
+        <span class="line">{line}</span>
+      ))}
+    </h1>
+    <p class="lead">{t.lead}</p>
+  </div>
 
   <h2>{t.apps}</h2>
   {groups.map((group) => (
@@ -62,16 +78,13 @@ const groups = platforms
         {group.apps.map((app) => (
           <li>
             <a href={localizedHref(locale, `apps/${app.slug}/`)}>
-              <img src={app.icon} alt="" width="64" height="64" />
-              <span>
-                <strong>{app.name[locale]}</strong>
-                <br />
-                {app.summary[locale]}
-                <span class="platforms" aria-label={t.platformsLabel}>
-                  {app.platforms.map((p) => (
-                    <span class="platform">{platformNames[p]}</span>
-                  ))}
-                </span>
+              <img src={app.icon} alt="" width="72" height="72" />
+              <strong>{app.name[locale]}</strong>
+              <span class="summary">{app.summary[locale]}</span>
+              <span class="platforms" aria-label={t.platformsLabel}>
+                {app.platforms.map((p) => (
+                  <span class="platform">{platformNames[p]}</span>
+                ))}
               </span>
             </a>
           </li>
@@ -82,42 +95,133 @@ const groups = platforms
 </Base>
 
 <style>
-  .apps {
-    list-style: none;
-    padding: 0;
+  /* トップの帯。アプリの色の面に、白い文字と肉球の飾りを置く */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    margin: 12px 0 8px;
+    padding: clamp(32px, 7vw, 64px) clamp(24px, 6vw, 56px);
+    background: var(--accent);
+    color: var(--on-accent);
+    border: 3px solid var(--line);
+    border-radius: 36px;
+    box-shadow: 8px 8px 0 var(--line);
   }
+  /* 飾りの肉球。文字ではなく CSS の図形で描き、読み上げに出さない */
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -10px;
+    bottom: -30px;
+    width: 180px;
+    height: 180px;
+    opacity: 0.18;
+    transform: rotate(-18deg);
+    background:
+      radial-gradient(
+        ellipse 34% 28% at 50% 68%,
+        currentColor 98%,
+        transparent
+      ),
+      radial-gradient(circle at 18% 38%, currentColor 11%, transparent 12%),
+      radial-gradient(circle at 38% 18%, currentColor 11%, transparent 12%),
+      radial-gradient(circle at 62% 18%, currentColor 11%, transparent 12%),
+      radial-gradient(circle at 82% 38%, currentColor 11%, transparent 12%);
+    pointer-events: none;
+  }
+  .eyebrow {
+    display: inline-block;
+    margin: 0;
+    padding: 2px 14px;
+    border-radius: 999px;
+    background: var(--pop);
+    color: var(--ink);
+    font-weight: 700;
+    transform: rotate(-2deg);
+  }
+  h1 {
+    margin: 0.4em 0;
+    font-size: clamp(1.9rem, 6vw, 3.4rem);
+    line-height: 1.35;
+  }
+  .line {
+    display: inline-block;
+  }
+  .lead {
+    position: relative;
+    z-index: 1;
+    max-width: 32em;
+    margin: 0;
+  }
+  h2 {
+    font-size: 2rem;
+    margin-top: 56px;
+  }
+  h3 {
+    color: var(--muted);
+    margin: 24px 0 12px;
+  }
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .apps li + li {
+    margin-top: 0;
+  }
+  /* カード全体を1つのリンクにする。乗せると浮き、押すと沈む */
   .apps a {
     display: flex;
-    gap: 16px;
-    align-items: center;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    padding: 22px;
     background: var(--surface);
     color: var(--text);
     text-decoration: none;
+    border: 3px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
+  }
+  .apps a:hover {
+    transform: translate(-3px, -3px) rotate(-0.5deg);
+    box-shadow: 9px 9px 0 var(--accent);
+  }
+  .apps a:active {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0 var(--line);
   }
   .apps img {
-    flex: none;
-    border-radius: 14px;
-  }
-  .apps li + li {
-    margin-top: 12px;
+    border: 3px solid var(--line);
+    border-radius: 20px;
   }
   .apps strong {
-    color: var(--accent);
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+  .summary {
+    flex: 1;
+    color: var(--muted);
+    font-size: 0.95rem;
   }
   .platforms {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 8px;
   }
   .platform {
-    padding: 2px 10px;
-    border: 1px solid var(--border);
+    padding: 0 10px;
+    border: 2px solid var(--line);
     border-radius: 999px;
-    font-size: 0.8em;
-    color: var(--muted);
+    background: var(--pop);
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 700;
   }
 </style>

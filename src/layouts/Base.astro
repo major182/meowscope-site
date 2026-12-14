@@ -2,7 +2,13 @@
 // すべてのページの共通の外枠（要件 F-NV-01）
 // 上部：運営の名前とトップへのリンク、言語の切り替え。下部：運営者の情報・お問い合わせ・特定商取引法に基づく表記へのリンクと著作権の表示
 // 文言と lang はページの言語にする（要件 C-03・NF-UX-02）。言語は URL から Astro が決める（astro.config.mjs の i18n）
-// スクリプトは使わない（要件 NF-SC-02）。見た目はこのファイルの CSS だけで決める
+// スクリプトは使わない（要件 NF-SC-02）。見た目はこのファイルの CSS だけで決める（要件 Q-03：ポップな見た目）
+// 書体はサイトの中に置いたものを使う。外部（Google Fonts など）から読み込むと、見る人の情報が外に送られるため（NF-SC-02）。
+// Fontsource の CSS は文字の範囲（unicode-range）ごとにファイルを分けていて、ブラウザーはページで使う文字の分だけを読み込む
+import "@fontsource/fredoka/600.css";
+import "@fontsource/fredoka/700.css";
+import "@fontsource/m-plus-rounded-1c/500.css";
+import "@fontsource/m-plus-rounded-1c/800.css";
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import { localizedHref, versionsOf } from "../i18n/pages";
 import { languageNames, splitLocale, toLocale, ui } from "../i18n/ui";
@@ -17,9 +23,13 @@ interface Props {
    * 404 のページはどの URL でも返るので、正規の URL を決められないため
    */
   noindex?: boolean;
+  /**
+   * 中身を白い紙（.sheet）に載せずに並べる。トップのように、帯やカードを自分で並べるページで使う
+   */
+  bare?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, bare = false } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
 const t = ui[locale];
 const fullTitle = title === "MeowScope" ? title : `${title} | MeowScope`;
@@ -80,6 +90,7 @@ const versions = noindex
     <header class="site-header">
       <div class="inner">
         <a class="brand" href={getRelativeLocaleUrl(locale)}>
+          <img src="/favicon.png" alt="" width="40" height="40" />
           MeowScope
         </a>
         {versions.length > 1 && (
@@ -99,7 +110,15 @@ const versions = noindex
       </div>
     </header>
     <main class="inner">
-      <slot />
+      {/* 紙の上に置くもの（アプリのページのタブなど）は、名前つきの slot「before」で受け取る */}
+      <slot name="before" />
+      {bare ? (
+        <slot />
+      ) : (
+        <div class="sheet">
+          <slot />
+        </div>
+      )}
     </main>
     <footer class="site-footer">
       <div class="inner">
@@ -121,115 +140,289 @@ const versions = noindex
 </html>
 
 <style is:global>
-  /* 色はアプリ MeowScope の色（#C2662D）に合わせる（要件 Q-03）。端末の暗い表示にも合わせる（NF-UX-03） */
+  /*
+   * 見た目の決まり（要件 Q-03）。ポップな見た目：太い縁取り・くっきりした影・丸い書体・点の模様の背景。
+   * 色は仮で、アプリ MeowScope の色（#C2662D）に合わせる。色を替えるときは、この :root の変数だけを直す。
+   * 文字の色と背景の色の差は、本文で 4.5:1 以上にする（NF-UX-02）。端末の暗い表示にも合わせる（NF-UX-03）
+   */
   :root {
-    --accent: #a8521f;
-    --text: #2b2420;
-    --muted: #6b5f57;
-    --bg: #fffaf6;
+    --accent: #a8521f; /* リンク・強調・トップの帯（白い文字と 5:1） */
+    --on-accent: #ffffff; /* --accent の上の文字 */
+    --pop: #ffd36e; /* 差し色（印・下線）。上の文字は --ink */
+    --ink: #2a1d14; /* 差し色の上の文字（明るい・暗いで変えない） */
+    --text: #2a1d14;
+    --muted: #6b5547;
+    --bg: #fff3e2;
     --surface: #ffffff;
-    --border: #ead9cc;
+    --border: #ead6c3; /* 細い区切りの線 */
+    --line: #2a1d14; /* 太い縁取りと影 */
+    --radius: 28px;
+    --shadow: 6px 6px 0 var(--line);
+    --font: "Fredoka", "M PLUS Rounded 1c", system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --accent: #f0a274;
-      --text: #f3ebe5;
-      --muted: #c2b5ab;
-      --bg: #1c1714;
-      --surface: #262019;
-      --border: #3d332b;
+      --on-accent: #2a1d14;
+      --pop: #e8b04a;
+      --text: #f6ece2;
+      --muted: #cdb9a8;
+      --bg: #1f1611;
+      --surface: #2c2019;
+      --border: #4a382c;
+      --line: #e9dccd;
     }
+  }
+  /* ページを移るときに、ふわっと切り替える（CSS だけの仕組み。対応していないブラウザーでは普通に移る） */
+  @view-transition {
+    navigation: auto;
   }
   * {
     box-sizing: border-box;
   }
+  html {
+    scroll-padding-top: 16px;
+  }
   body {
     margin: 0;
-    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bg);
+    /* 点の模様。画像を使わず、色の変数に合わせて明るい・暗いで変わる */
+    background-image: radial-gradient(
+      circle at 20px 20px,
+      color-mix(in oklab, var(--accent) 16%, transparent) 3px,
+      transparent 4px
+    );
+    background-size: 40px 40px;
     color: var(--text);
-    font-family:
-      system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo",
-      "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    line-height: 1.8;
+    font-family: var(--font);
+    font-weight: 500;
+    line-height: 1.85;
     /* 長い英数字（メールアドレスなど）で横にはみ出さない（NF-UX-01） */
     overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
   }
   .inner {
-    max-width: 720px;
+    width: 100%;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 0 16px;
+    padding: 0 20px;
   }
   main.inner {
-    padding-top: 24px;
-    padding-bottom: 48px;
+    flex: 1;
+    padding-top: 28px;
+    padding-bottom: 64px;
   }
   a {
     color: var(--accent);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 2px;
   }
-  h1 {
-    font-size: 1.6rem;
+  /* キーボードで移ったときの印を、はっきり見せる（NF-UX-02） */
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
     line-height: 1.4;
   }
-  h2 {
-    font-size: 1.25rem;
-    margin-top: 2em;
-    border-bottom: 1px solid var(--border);
+  h1 {
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+    margin: 0 0 0.6em;
   }
+  h2 {
+    font-size: 1.35rem;
+    margin: 2.2em 0 0.6em;
+  }
+  /* 見出しの下に、差し色の短い帯を引く */
+  h2::after {
+    content: "";
+    display: block;
+    width: 56px;
+    height: 7px;
+    margin-top: 6px;
+    border-radius: 7px;
+    background: var(--pop);
+  }
+  h3 {
+    font-size: 1.1rem;
+    margin: 1.8em 0 0.4em;
+  }
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+  li + li {
+    margin-top: 0.3em;
+  }
+  li::marker {
+    color: var(--accent);
+  }
+  /* 表は角を丸めた枠に入れ、見出しの行に色を付ける。狭い画面では表だけを横に動かせるようにする（NF-UX-01） */
   table {
-    border-collapse: collapse;
-    width: 100%;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 2px solid var(--line);
+    border-radius: 16px;
   }
   th,
   td {
-    border: 1px solid var(--border);
-    padding: 6px 8px;
+    padding: 8px 12px;
     text-align: left;
     vertical-align: top;
-  }
-  .site-header {
     border-bottom: 1px solid var(--border);
-    background: var(--surface);
   }
+  th + th,
+  td + td {
+    border-left: 1px solid var(--border);
+  }
+  tr:last-child > td {
+    border-bottom: 0;
+  }
+  th {
+    background: color-mix(in oklab, var(--pop) 35%, var(--surface));
+    font-weight: 800;
+  }
+  hr {
+    border: 0;
+    border-top: 2px dashed var(--border);
+    margin: 2em 0;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* ---- 上部 ---- */
   .site-header .inner {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 8px 16px;
-    padding-top: 12px;
-    padding-bottom: 12px;
+    gap: 12px 16px;
+    padding-top: 20px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .brand img {
+    border: 3px solid var(--line);
+    border-radius: 12px;
+    transition: transform 0.2s;
+  }
+  .brand:hover img {
+    transform: rotate(-8deg) scale(1.05);
   }
   .languages {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
-    font-size: 0.9rem;
+    gap: 8px;
+  }
+  .languages a {
+    padding: 2px 14px;
+    border: 3px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .languages a:hover {
+    background: color-mix(in oklab, var(--pop) 40%, var(--surface));
   }
   .languages a[aria-current="page"] {
-    color: var(--text);
-    font-weight: bold;
-    text-decoration: none;
+    background: var(--pop);
+    color: var(--ink);
   }
-  .brand {
-    font-weight: bold;
-    font-size: 1.2rem;
-    text-decoration: none;
+
+  /* ---- 文書の紙（トップ以外のページの中身を載せる） ---- */
+  .sheet {
+    padding: clamp(20px, 5vw, 48px);
+    background: var(--surface);
+    border: 3px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
   }
+  .sheet > :first-child {
+    margin-top: 0;
+  }
+  .sheet > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* お知らせの枠（配布の準備中・翻訳の注記など） */
+  .notice {
+    position: relative;
+    padding: 14px 18px 14px 52px;
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--pop) 30%, var(--surface));
+  }
+  .notice::before {
+    content: "!";
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--pop);
+    border: 2px solid var(--line);
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* ---- 下部 ---- */
   .site-footer {
-    border-top: 1px solid var(--border);
-    color: var(--muted);
+    background: var(--line);
+    color: var(--bg);
     font-size: 0.9rem;
+  }
+  .site-footer a {
+    color: var(--bg);
+    font-weight: 700;
   }
   .site-footer nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
-    padding-top: 16px;
+    gap: 8px 24px;
+    padding-top: 28px;
   }
-  .notice {
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    padding: 12px 16px;
-    background: var(--surface);
+  .site-footer p {
+    margin: 12px 0 0;
+    padding-bottom: 28px;
+    opacity: 0.8;
+  }
+
+  /* 動きを減らす設定の人には、動きを付けない（NF-UX-02） */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+    @view-transition {
+      navigation: none;
+    }
   }
 </style>
