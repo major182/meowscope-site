@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { apps } from "../src/data/apps.ts";
+import { apps, isComingSoon } from "../src/data/apps.ts";
 import {
   appPagePaths,
   locales,
@@ -132,17 +132,12 @@ for (const { path, html } of pages) {
   });
 }
 
-/** 要件定義書 2章のページ（F-PG-01〜15）。出来上がりのファイルの場所 */
+/** 要件定義書 2章のページ（F-PG-01〜03・09〜15）。出来上がりのファイルの場所 */
 const requiredPages = [
   "index.html",
   "about/index.html",
   "contact/index.html",
   "404.html",
-  "apps/meowscope/index.html",
-  "apps/meowscope/privacy/index.html",
-  "apps/meowscope/terms/index.html",
-  "apps/meowscope/account-deletion/index.html",
-  "apps/meowscope/support/index.html",
   "apps/quickworklog/index.html",
   "apps/quickworklog/support/index.html",
   "apps/quickworklog/privacy/index.html",
@@ -154,7 +149,7 @@ const requiredPages = [
 /** 共通のページ（トップ・運営者の情報・事業の連絡）は、すべての言語で置く（要件 C-03） */
 const commonPages = ["index.html", "about/index.html", "contact/index.html"];
 
-test("UT-06 要件定義書 2章のページがすべてある（F-PG-01〜15・C-03）", () => {
+test("UT-06 要件定義書 2章のページがすべてある（F-PG-01〜03・09〜15・C-03）", () => {
   // アプリのページも、アプリの一覧（apps.ts の pages）のものを、すべての言語で置く
   const appPageFiles = apps.flatMap((app) =>
     app.pages.map((key) => `apps/${app.slug}/${appPagePaths[key]}index.html`),
@@ -308,23 +303,35 @@ for (const locale of locales) {
     used.forEach((platform, i) => {
       const section = sections[i] ?? "";
       for (const app of apps) {
-        const href = `${prefixOf(locale)}/apps/${app.slug}/"`;
-        const count = section.split(href).length - 1;
+        // 準備中のアプリにはリンクがないので、アイコンの画像で場所を見つける
+        const marker = `src="${app.icon}"`;
+        const count = section.split(marker).length - 1;
         assert.equal(
           count,
           app.group === platform ? 1 : 0,
           `${app.slug} in ${platform}`,
         );
         if (app.group !== platform) continue;
-        const item = section.slice(section.indexOf(href));
-        const badges = item.slice(0, item.indexOf("</li>"));
+        const card = section.split("<li").find((item) => item.includes(marker));
+        assert.ok(card, app.slug);
         for (const p of platforms) {
           assert.equal(
-            badges.includes(`>${platformNames[p]}</span>`),
+            card.includes(`>${platformNames[p]}</span>`),
             app.platforms.includes(p),
             `${app.slug} の ${p} の印`,
           );
         }
+        // ページのあるアプリだけがリンクで、準備中のアプリだけに印が付く（BR-07）
+        assert.equal(
+          card.includes(`href="${prefixOf(locale)}/apps/${app.slug}/"`),
+          !isComingSoon(app),
+          `${app.slug} のリンク`,
+        );
+        assert.equal(
+          card.includes(locale === "ja" ? ">準備中<" : ">Coming soon<"),
+          isComingSoon(app),
+          `${app.slug} の準備中の印`,
+        );
       }
     });
   });
@@ -336,6 +343,11 @@ for (const locale of locales) {
     assert.ok(contact, "お問い合わせがない");
     for (const app of apps) {
       const base = `${prefixOf(locale)}/apps/${app.slug}/`;
+      if (isComingSoon(app)) {
+        // 準備中のアプリは、問い合わせの案内にも出さない（BR-07）
+        assert.ok(!contact.html.includes(app.name[locale]), app.slug);
+        continue;
+      }
       const expected = app.pages.includes("support") ? `${base}support/` : base;
       assert.ok(
         contact.html.includes(`href="${expected}"`),

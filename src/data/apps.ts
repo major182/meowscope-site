@@ -21,26 +21,34 @@ export interface AppInfo {
   icon: string;
   /**
    * 置くページの種類と並び（アプリのページどうしのリンク。要件 F-NV-01）。
-   * アカウントのないアプリは accountDeletion を置かないなど、アプリごとに違う
+   * ストアで配らないアプリは privacy・terms を置かないなど、アプリごとに違う。
+   * 空のアプリは「準備中」として扱う（トップではリンクにせず印を出し、お問い合わせには出さない）
    */
   pages: AppPageKey[];
 }
 
+/** 準備中のアプリ（まだページがないアプリ）か（要件 BR-07） */
+export function isComingSoon(app: AppInfo): boolean {
+  return app.pages.length === 0;
+}
+
 export const apps: AppInfo[] = [
   {
-    slug: "meowscope",
+    slug: "cuddlelog",
     name: {
-      ja: "MeowScope",
-      en: "MeowScope",
+      ja: "CuddleLog",
+      en: "CuddleLog",
     },
     summary: {
-      ja: "猫のご飯・水・トイレ・体重などを記録し、いっしょに暮らす人と共有して、体調の変化に気づくためのアプリ",
-      en: "An app to record your cat's meals, water, litter box, weight and more, share them with the people you live with, and notice changes in their health",
+      ja: "犬・猫・小動物の毎日の様子を記録し、いつもとの違いに気づくためのアプリ",
+      en: "An app to record the daily life of your dog, cat or small pet, and notice when something is different from usual",
     },
-    platforms: ["android", "windows"],
+    platforms: ["android"],
     group: "android",
-    icon: "/apps/meowscope/icon.png",
-    pages: ["app", "support", "privacy", "terms", "accountDeletion"],
+    // 仮のアイコン。アプリのアイコンが決まったら差し替える
+    icon: "/apps/cuddlelog/icon.svg",
+    // 準備中。公開の準備ができたら、ページを置いてここに並べる
+    pages: [],
   },
   {
     slug: "quickworklog",
@@ -55,7 +63,6 @@ export const apps: AppInfo[] = [
     platforms: ["android"],
     group: "android",
     icon: "/apps/quickworklog/icon.png",
-    // アカウントを作らないアプリなので、アカウントの削除のページは置かない
     pages: ["app", "support", "privacy", "terms"],
   },
   {
