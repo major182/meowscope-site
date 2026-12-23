@@ -4,7 +4,7 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { locales, pickLocale, type Locale } from "./ui";
 
-/** サイトにあるページの URL（例：/en/about/、/apps/meowscope/privacy/） */
+/** サイトにあるページの URL（例：/en/about/、/apps/quickworklog/privacy/） */
 export const pageUrls = new Set(
   Object.keys(import.meta.glob("../pages/**/*.{astro,md}")).map((file) =>
     file
@@ -14,7 +14,7 @@ export const pageUrls = new Set(
   ),
 );
 
-/** 言語の頭を除いた場所 [rest]（例：apps/meowscope/）の、[locale] の版があるか */
+/** 言語の頭を除いた場所 [rest]（例：apps/quickworklog/）の、[locale] の版があるか */
 export function hasPage(locale: Locale, rest: string): boolean {
   return pageUrls.has(getRelativeLocaleUrl(locale, rest));
 }

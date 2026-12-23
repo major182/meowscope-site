@@ -3,7 +3,7 @@
 // 言語ごとのページ（src/pages/index.astro・src/pages/<言語>/index.astro）から使う。文言はページの言語にする（要件 C-03）
 import { localizedHref } from "../i18n/pages";
 import Base from "../layouts/Base.astro";
-import { apps } from "../data/apps";
+import { apps, isComingSoon } from "../data/apps";
 import {
   platformNames,
   platforms,
@@ -22,6 +22,8 @@ const text: Record<
     apps: string;
     groups: Record<Platform, string>;
     platformsLabel: string;
+    /** 準備中のアプリに出す印（要件 BR-07） */
+    comingSoon: string;
   }
 > = {
   ja: {
@@ -33,6 +35,7 @@ const text: Record<
     apps: "アプリ",
     groups: { android: "Android 向け", windows: "Windows 向け" },
     platformsLabel: "対応する端末",
+    comingSoon: "準備中",
   },
   en: {
     description:
@@ -43,6 +46,7 @@ const text: Record<
     apps: "Apps",
     groups: { android: "For Android", windows: "For Windows" },
     platformsLabel: "Platforms",
+    comingSoon: "Coming soon",
   },
 };
 const locale = toLocale(Astro.currentLocale);
@@ -75,20 +79,29 @@ const groups = platforms
     <section>
       <h3>{t.groups[group.platform]}</h3>
       <ul class="apps">
-        {group.apps.map((app) => (
-          <li>
-            <a href={localizedHref(locale, `apps/${app.slug}/`)}>
-              <img src={app.icon} alt="" width="72" height="72" />
-              <strong>{app.name[locale]}</strong>
-              <span class="summary">{app.summary[locale]}</span>
-              <span class="platforms" aria-label={t.platformsLabel}>
-                {app.platforms.map((p) => (
-                  <span class="platform">{platformNames[p]}</span>
-                ))}
-              </span>
-            </a>
-          </li>
-        ))}
+        {group.apps.map((app) => {
+          // 準備中のアプリは、まだページがないので、リンク（a）ではなくただの枠（div）にする（要件 BR-07）
+          const soon = isComingSoon(app);
+          const Card = soon ? "div" : "a";
+          const href = soon
+            ? undefined
+            : localizedHref(locale, `apps/${app.slug}/`);
+          return (
+            <li>
+              <Card class="card" href={href}>
+                <img src={app.icon} alt="" width="72" height="72" />
+                {soon && <span class="soon">{t.comingSoon}</span>}
+                <strong>{app.name[locale]}</strong>
+                <span class="summary">{app.summary[locale]}</span>
+                <span class="platforms" aria-label={t.platformsLabel}>
+                  {app.platforms.map((p) => (
+                    <span class="platform">{platformNames[p]}</span>
+                  ))}
+                </span>
+              </Card>
+            </li>
+          );
+        })}
       </ul>
     </section>
   ))}
@@ -172,8 +185,9 @@ const groups = platforms
   .apps li + li {
     margin-top: 0;
   }
-  /* カード全体を1つのリンクにする。乗せると浮き、押すと沈む */
-  .apps a {
+  /* カード全体を1つのリンクにする。乗せると浮き、押すと沈む（準備中のカードはリンクではないので動かない） */
+  .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -189,13 +203,29 @@ const groups = platforms
       transform 0.15s,
       box-shadow 0.15s;
   }
-  .apps a:hover {
+  a.card:hover {
     transform: translate(-3px, -3px) rotate(-0.5deg);
     box-shadow: 9px 9px 0 var(--accent);
   }
-  .apps a:active {
+  a.card:active {
     transform: translate(4px, 4px);
     box-shadow: 2px 2px 0 var(--line);
+  }
+  /* 準備中のカード。押せないことが分かるよう、破線の枠にして影を付けない */
+  div.card {
+    border-style: dashed;
+    box-shadow: none;
+  }
+  .soon {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.85rem;
+    font-weight: 700;
   }
   .apps img {
     border: 3px solid var(--line);

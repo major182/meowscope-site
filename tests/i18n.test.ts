@@ -17,7 +17,7 @@ test("UT-11 splitLocale：URL を言語と、言語の頭を除いた場所に�
   const cases: [string, string, string][] = [
     ["/", "ja", ""],
     ["/about/", "ja", "about/"],
-    ["/apps/meowscope/privacy/", "ja", "apps/meowscope/privacy/"],
+    ["/apps/quickworklog/privacy/", "ja", "apps/quickworklog/privacy/"],
     ["/en/", "en", ""],
     ["/en/about/", "en", "about/"],
     // サイトの言語でなくなったドイツ語・韓国語の頭も、言語として扱わない（要件 C-03）

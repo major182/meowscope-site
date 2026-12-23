@@ -3,7 +3,7 @@
 // 言語ごとのページから使う。文言はページの言語にする（要件 C-03）
 import { localizedHref } from "../i18n/pages";
 import Base from "../layouts/Base.astro";
-import { apps, contactEmail } from "../data/apps";
+import { apps, contactEmail, isComingSoon } from "../data/apps";
 import { toLocale, ui, type Locale } from "../i18n/ui";
 
 const text: Record<
@@ -50,18 +50,21 @@ const title = ui[locale].contact;
   <h2>{t.apps}</h2>
   <p>{t.appsLead}</p>
   <ul>
-    {apps.map((app) => (
-      <li>
-        {/* サポートのページを置かないアプリ（BtGameAudioReceiver など）は、説明のページの問い合わせの案内へ */}
-        <a
-          href={localizedHref(
-            locale,
-            `apps/${app.slug}/${app.pages.includes("support") ? "support/" : ""}`,
-          )}
-        >
-          {t.support(app.name[locale])}
-        </a>
-      </li>
-    ))}
+    {/* 準備中のアプリは、まだページがないので出さない（要件 BR-07） */}
+    {apps
+      .filter((app) => !isComingSoon(app))
+      .map((app) => (
+        <li>
+          {/* サポートのページを置かないアプリ（BtGameAudioReceiver など）は、説明のページの問い合わせの案内へ */}
+          <a
+            href={localizedHref(
+              locale,
+              `apps/${app.slug}/${app.pages.includes("support") ? "support/" : ""}`,
+            )}
+          >
+            {t.support(app.name[locale])}
+          </a>
+        </li>
+      ))}
   </ul>
 </Base>

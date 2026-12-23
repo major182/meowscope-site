@@ -28,8 +28,7 @@ export const platformNames: Record<Platform, string> = {
 };
 
 /** アプリのページの種類（アプリごとに、どれを置くかを apps.ts で選ぶ） */
-export type AppPageKey =
-  "app" | "support" | "privacy" | "terms" | "accountDeletion";
+export type AppPageKey = "app" | "support" | "privacy" | "terms";
 
 /** アプリのページの種類ごとの、アプリの URL の下の場所 */
 export const appPagePaths: Record<AppPageKey, string> = {
@@ -37,7 +36,6 @@ export const appPagePaths: Record<AppPageKey, string> = {
   support: "support/",
   privacy: "privacy/",
   terms: "terms/",
-  accountDeletion: "account-deletion/",
 };
 
 interface UiText {
@@ -81,7 +79,6 @@ export const ui: Record<Locale, UiText> = {
       support: "サポート",
       privacy: "プライバシーポリシー",
       terms: "利用規約",
-      accountDeletion: "アカウントの削除",
     },
     legalNotice: "",
     legalNoticeLink: "",
@@ -99,7 +96,6 @@ export const ui: Record<Locale, UiText> = {
       support: "Support",
       privacy: "Privacy policy",
       terms: "Terms of use",
-      accountDeletion: "Account deletion",
     },
     legalNotice:
       "This is a translation for reference. The Japanese version is the official version, and if there is any difference between the two, the Japanese version prevails.",
