@@ -45,8 +45,31 @@ import AppPage from "../../../layouts/AppPage.astro";
   </p>
 
   <h2>入手の方法</h2>
-  <p class="notice">
-    現在、Google Play
-    での配布を準備しています。配布を始めたら、このページでお知らせします。
+  <p>Google Play から入手できます。</p>
+  <p>
+    <a
+      class="store-badge"
+      href="https://play.google.com/store/apps/details?id=dev.meowscope.quickworklog&amp;hl=ja"
+    >
+      <img
+        src="/apps/quickworklog/google-play-badge-ja.png"
+        alt="Google Play で手に入れよう"
+        width="200"
+        height="77"
+      />
+    </a>
+  </p>
+  <p class="trademark">
+    Google Play および Google Play ロゴは Google LLC の商標です。
   </p>
 </AppPage>
+
+<style>
+  .store-badge img {
+    display: block;
+    height: auto;
+  }
+  .trademark {
+    font-size: 0.8rem;
+  }
+</style>

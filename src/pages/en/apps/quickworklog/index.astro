@@ -51,8 +51,31 @@ import AppPage from "../../../../layouts/AppPage.astro";
   </p>
 
   <h2>How to get the app</h2>
-  <p class="notice">
-    We are preparing to release the app on Google Play. We will announce it on
-    this page when it is available.
+  <p>The app is available on Google Play.</p>
+  <p>
+    <a
+      class="store-badge"
+      href="https://play.google.com/store/apps/details?id=dev.meowscope.quickworklog&amp;hl=en"
+    >
+      <img
+        src="/apps/quickworklog/google-play-badge-en.png"
+        alt="Get it on Google Play"
+        width="200"
+        height="77"
+      />
+    </a>
+  </p>
+  <p class="trademark">
+    Google Play and the Google Play logo are trademarks of Google LLC.
   </p>
 </AppPage>
+
+<style>
+  .store-badge img {
+    display: block;
+    height: auto;
+  }
+  .trademark {
+    font-size: 0.8rem;
+  }
+</style>
