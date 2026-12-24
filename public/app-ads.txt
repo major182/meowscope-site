@@ -1,0 +1,2 @@
+# 広告の認定販売者（app-ads.txt）。AdMob が、このサイトの持ち主のアプリの広告であることを確かめる
+google.com, pub-6995153720230205, DIRECT, f08c47fec0942fa0

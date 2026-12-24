@@ -379,3 +379,18 @@ for (const locale of ["ja", "en"] as const) {
     assert.doesNotMatch(html, /配布を準備|preparing to release/);
   });
 }
+
+test("UT-19 app-ads.txt がサイトのいちばん上にあり、Google（AdMob）の認定販売者の行を持つ（F-PG-16）", () => {
+  const file = join(dist, "app-ads.txt");
+  assert.ok(existsSync(file), "app-ads.txt がない");
+  const lines = readFileSync(file, "utf8")
+    .split("\n")
+    .filter((l) => l.trim() && !l.startsWith("#"));
+  // 書式：広告の配信元のドメイン, パブリッシャー ID, 取引の種類, 認証の ID（Google の決まった値）
+  assert.ok(
+    lines.some((l) =>
+      /^google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0$/.test(l.trim()),
+    ),
+    "Google の行の書式が違う",
+  );
+});
