@@ -356,3 +356,26 @@ for (const locale of locales) {
     }
   });
 }
+
+/** Google Play のアプリのページ（QuickWorkLog。2026-12-24 公開） */
+const quickWorkLogPlay =
+  "https://play.google.com/store/apps/details?id=dev.meowscope.quickworklog";
+
+for (const locale of ["ja", "en"] as const) {
+  const url =
+    locale === "ja" ? "/apps/quickworklog/" : "/en/apps/quickworklog/";
+  test(`UT-18 ${locale} の QuickWorkLog の説明：入手の方法が Google Play のバッジとリンクで、準備中の案内がない（F-PG-10）`, () => {
+    const page = pages.find((p) => p.url === url);
+    assert.ok(page, `${url} がない`);
+    const { html } = page;
+    // ページの言語の Google Play へ、ページの言語のバッジでつなぐ
+    const link = `${quickWorkLogPlay}&amp;hl=${locale}`;
+    assert.ok(html.includes(`href="${link}"`), "Google Play へのリンクがない");
+    const badge = `/apps/quickworklog/google-play-badge-${locale}.png`;
+    assert.ok(html.includes(`src="${badge}"`), "バッジの画像がない");
+    assert.ok(existsSync(join(dist, badge)), "バッジの画像のファイルがない");
+    // バッジを使うときは、Google の決まりで商標の表記を添える
+    assert.ok(html.includes("Google LLC"), "商標の表記がない");
+    assert.doesNotMatch(html, /配布を準備|preparing to release/);
+  });
+}
