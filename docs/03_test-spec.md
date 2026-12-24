@@ -72,7 +72,7 @@ npm run check   # 整形・型・組み立て・テスト。CI も同じコマ�
 
 | テスト ID | 要件 ID | 確かめ方 | 期待する結果 |
 |---|---|---|---|
-| IT-01 | AC-01、F-PG-01〜03・10〜15、NF-MT-03（サイトマップ・robots.txt） | `https://meowscope.dev` の各ページを開く | すべて 200 |
+| IT-01 | AC-01、F-PG-01〜03・10〜16、NF-MT-03（サイトマップ・robots.txt） | `https://meowscope.dev` の各ページを開く | すべて 200 |
 | IT-02 | F-PG-09 | ない URL を開く | 404 のページ |
 | IT-03 | NF-SC-01 | `http://meowscope.dev/` を開く | `https://` へ 301 で転送 |
 | IT-04 | C-01 | `https://www.meowscope.dev/<ページ>` を開く | `https://meowscope.dev/<同じページ>` へ 301 で転送 |
@@ -101,4 +101,4 @@ npm run check   # 整形・型・組み立て・テスト。CI も同じコマ�
 | 0.12 | 2026-12-14 | UT-17（外部から CSS・書体を読み込まない）を追加（#30） |
 | 0.13 | 2026-12-23 | アプリ MeowScope のページを UT-06・08・IT-01 の対象から外し、UT-15・16 に準備中のアプリ（BR-07）を足す（#34） |
 | 0.14 | 2026-12-24 | UT-18（QuickWorkLog の入手の方法が Google Play のリンク）を追加（#36） |
-| 0.15 | 2026-12-24 | UT-19（app-ads.txt）を追加（#38） |
+| 0.15 | 2026-12-24 | UT-19（app-ads.txt）を追加し、IT-01 の対象に F-PG-16 を足す（#38） |

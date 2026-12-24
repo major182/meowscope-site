@@ -39,6 +39,7 @@ major182 の事業 MeowScope（ドメイン `meowscope.dev`）の、公開の We
 | `/apps/quickworklog/terms/` | 利用規約 | F-PG-13 |
 | `/tokushoho/` | 特定商取引法に基づく表記（日本語だけ） | F-PG-14 |
 | `/apps/btgameaudioreceiver/` | Windows のツール BtGameAudioReceiver の説明 | F-PG-15 |
+| `/app-ads.txt` | 広告の認定販売者のファイル（ページではない） | F-PG-16 |
 
 URL の作りとドメインの設定は、MeowScope のデプロイ設計書 2.4 と同じにする（C-02）。
 
