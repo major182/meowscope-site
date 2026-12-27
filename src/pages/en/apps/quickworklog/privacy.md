@@ -23,7 +23,7 @@ The App does not use accounts, and the Operator does not run a server for it. Yo
 | Crash and error reports of the App, and device information | Investigating and fixing problems (Firebase Crashlytics). Work records are not included |
 | Email address and content of inquiries | Responding to inquiries |
 
-After you purchase ad removal, no ads are shown, but communication to prepare the ad system may still occur when the App starts.
+After you purchase ad removal, no ads are shown and the ad system is not started. However, until the purchase is confirmed, such as right after you reinstall the App, communication to prepare the ad system may occur.
 
 ## 3. External companies
 
@@ -66,4 +66,5 @@ When we revise this policy, we will announce it on this page.
 
 MeowScope ([About the operator](/en/about/))　[support@meowscope.dev](mailto:support@meowscope.dev)
 
-Established: December 7, 2026
+Established: December 7, 2026<br>
+Last revised: December 28, 2026
