@@ -22,14 +22,26 @@ export interface AppInfo {
   /**
    * 置くページの種類と並び（アプリのページどうしのリンク。要件 F-NV-01）。
    * ストアで配らないアプリは privacy・terms を置かないなど、アプリごとに違う。
-   * 空のアプリは「準備中」として扱う（トップではリンクにせず印を出し、お問い合わせには出さない）
+   * まだページがないアプリは空にする（トップではリンクにせず、お問い合わせには出さない）
    */
   pages: AppPageKey[];
+  /** 公開の準備中のアプリに付ける（要件 BR-07）。公開したら、この行を消す */
+  comingSoon?: true;
 }
 
-/** 準備中のアプリ（まだページがないアプリ）か（要件 BR-07） */
-export function isComingSoon(app: AppInfo): boolean {
-  return app.pages.length === 0;
+/** ページのあるアプリか。ないアプリへは、どこからもリンクしない（要件 BR-07） */
+export function hasPages(app: Pick<AppInfo, "pages">): boolean {
+  return app.pages.length > 0;
+}
+
+/**
+ * 「準備中」の印を付けるアプリか（要件 BR-07）。ストアの審査のために、公開の前からページを置くことがあるので、
+ * ページがあるかとは分けて決める。ページもないアプリは、書き忘れても準備中とみなす
+ */
+export function isComingSoon(
+  app: Pick<AppInfo, "pages" | "comingSoon">,
+): boolean {
+  return app.comingSoon === true || !hasPages(app);
 }
 
 export const apps: AppInfo[] = [
@@ -45,10 +57,9 @@ export const apps: AppInfo[] = [
     },
     platforms: ["android"],
     group: "android",
-    // 仮のアイコン。アプリのアイコンが決まったら差し替える
-    icon: "/apps/cuddlelog/icon.svg",
-    // 準備中。公開の準備ができたら、ページを置いてここに並べる
-    pages: [],
+    icon: "/apps/cuddlelog/icon.png",
+    pages: ["app", "support", "privacy", "terms"],
+    comingSoon: true,
   },
   {
     slug: "quickworklog",
