@@ -1,0 +1,91 @@
+---
+// サポート（要件 F-PG-18）の英語の版。中身は日本語の版に合わせ、画面の言葉はアプリの英語の表示に合わせる
+import AppPage from "../../../../../layouts/AppPage.astro";
+import Faq from "../../../../../components/Faq.astro";
+import { supportEmail } from "../../../../../data/apps";
+---
+
+<AppPage
+  app="cuddlelog"
+  title="Support"
+  description="Frequently asked questions about CuddleLog and how to contact us."
+>
+  <h2>Frequently asked questions</h2>
+
+  <Faq question="Can I move my records to a new phone?">
+    <p>
+      Yes. In the settings, open "Backup" under "Data" and tap "Export" to put
+      all data into a single file. On the new device, load it with "Restore" on
+      the same screen, or with "Restore from a backup" when you first start the
+      app. To move your photos too, turn on "Include photos". Your records are
+      stored only on your device, not on a server, so be sure to export before
+      changing phones. If you set a password when exporting, the contents are
+      encrypted (if you forget the password, the backup cannot be restored).
+    </p>
+  </Faq>
+
+  <Faq question="I forgot my lock PIN">
+    <p>
+      If you turned on unlocking with fingerprint or face, you can unlock with
+      biometrics. If neither works, the only option is to clear the app's data
+      in the device settings (this also deletes your records, but you can
+      restore them if you have exported a backup).
+    </p>
+  </Faq>
+
+  <Faq question="I don't get notifications">
+    <p>
+      Check that the notifications you want are turned on under "Notifications"
+      in the app's settings, and that notifications for the app are allowed in
+      the device settings. This permission is also needed after restoring from a
+      backup on a new device. Some manufacturers' devices restrict apps from
+      starting in the background (auto-start restrictions). In that case, allow
+      auto-start for this app in the device settings.
+    </p>
+  </Faq>
+
+  <Faq question="Can I get ad removal back without buying it again?">
+    <p>
+      Yes. Your purchase is recorded on Google Play. After reinstalling or
+      changing devices, sign in with the same Google account and tap "Restore
+      purchase" under "Ads" in the settings.
+    </p>
+  </Faq>
+
+  <Faq question="Everything ends up in one column when I open the CSV in Excel">
+    <p>
+      On the export screen, choose the other character under "Separator". In
+      regions where Excel uses a comma as the decimal separator, such as
+      Germany, choosing "Semicolon" splits the data into columns correctly.
+    </p>
+  </Faq>
+
+  <h2>Contact us</h2>
+  <p>
+    If the above does not solve your problem, contact us from "Feedback and bug
+    reports" under "About" in the app's settings, or by email. When you send
+    from the app, the app name, version and device information are added to the
+    subject and body.
+  </p>
+  <p>
+    <a
+      href={`mailto:${supportEmail}?subject=${encodeURIComponent("[CuddleLog] ")}`}
+    >
+      {supportEmail}
+    </a>
+  </p>
+  <p>
+    When writing by email, please start the subject with "[CuddleLog]".
+    Including the following helps us look into it faster.
+  </p>
+  <ul>
+    <li>The app version (shown under "Version" in "About" in the settings)</li>
+    <li>Your device model and Android version</li>
+    <li>What happened and what you were doing at the time</li>
+  </ul>
+  <p>
+    You do not need to send the contents of your records (pet names, notes,
+    photos, etc.) for us to look into a problem. We cannot answer questions
+    about your pet's health; please consult a veterinarian.
+  </p>
+</AppPage>

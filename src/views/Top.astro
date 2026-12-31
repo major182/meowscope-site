@@ -3,7 +3,7 @@
 // 言語ごとのページ（src/pages/index.astro・src/pages/<言語>/index.astro）から使う。文言はページの言語にする（要件 C-03）
 import { localizedHref } from "../i18n/pages";
 import Base from "../layouts/Base.astro";
-import { apps, isComingSoon } from "../data/apps";
+import { apps, hasPages, isComingSoon } from "../data/apps";
 import {
   platformNames,
   platforms,
@@ -80,17 +80,17 @@ const groups = platforms
       <h3>{t.groups[group.platform]}</h3>
       <ul class="apps">
         {group.apps.map((app) => {
-          // 準備中のアプリは、まだページがないので、リンク（a）ではなくただの枠（div）にする（要件 BR-07）
-          const soon = isComingSoon(app);
-          const Card = soon ? "div" : "a";
-          const href = soon
-            ? undefined
-            : localizedHref(locale, `apps/${app.slug}/`);
+          // まだページがないアプリは、リンク（a）ではなくただの枠（div）にする（要件 BR-07）
+          const linked = hasPages(app);
+          const Card = linked ? "a" : "div";
+          const href = linked
+            ? localizedHref(locale, `apps/${app.slug}/`)
+            : undefined;
           return (
             <li>
               <Card class="card" href={href}>
                 <img src={app.icon} alt="" width="72" height="72" />
-                {soon && <span class="soon">{t.comingSoon}</span>}
+                {isComingSoon(app) && <span class="soon">{t.comingSoon}</span>}
                 <strong>{app.name[locale]}</strong>
                 <span class="summary">{app.summary[locale]}</span>
                 <span class="platforms" aria-label={t.platformsLabel}>
@@ -185,7 +185,7 @@ const groups = platforms
   .apps li + li {
     margin-top: 0;
   }
-  /* カード全体を1つのリンクにする。乗せると浮き、押すと沈む（準備中のカードはリンクではないので動かない） */
+  /* カード全体を1つのリンクにする。乗せると浮き、押すと沈む（ページのないアプリのカードはリンクではないので動かない） */
   .card {
     position: relative;
     display: flex;
@@ -211,7 +211,7 @@ const groups = platforms
     transform: translate(4px, 4px);
     box-shadow: 2px 2px 0 var(--line);
   }
-  /* 準備中のカード。押せないことが分かるよう、破線の枠にして影を付けない */
+  /* ページのないアプリのカード。押せないことが分かるよう、破線の枠にして影を付けない */
   div.card {
     border-style: dashed;
     box-shadow: none;

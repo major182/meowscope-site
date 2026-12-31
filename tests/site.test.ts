@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { apps, isComingSoon } from "../src/data/apps.ts";
+import { apps, hasPages, isComingSoon } from "../src/data/apps.ts";
 import {
   appPagePaths,
   locales,
@@ -132,7 +132,7 @@ for (const { path, html } of pages) {
   });
 }
 
-/** 要件定義書 2章のページ（F-PG-01〜03・09〜15）。出来上がりのファイルの場所 */
+/** 要件定義書 2章のページ（F-PG-01〜03・09〜15・17〜20）。出来上がりのファイルの場所 */
 const requiredPages = [
   "index.html",
   "about/index.html",
@@ -143,13 +143,17 @@ const requiredPages = [
   "apps/quickworklog/privacy/index.html",
   "apps/quickworklog/terms/index.html",
   "apps/btgameaudioreceiver/index.html",
+  "apps/cuddlelog/index.html",
+  "apps/cuddlelog/support/index.html",
+  "apps/cuddlelog/privacy/index.html",
+  "apps/cuddlelog/terms/index.html",
   "tokushoho/index.html",
 ];
 
 /** 共通のページ（トップ・運営者の情報・事業の連絡）は、すべての言語で置く（要件 C-03） */
 const commonPages = ["index.html", "about/index.html", "contact/index.html"];
 
-test("UT-06 要件定義書 2章のページがすべてある（F-PG-01〜03・09〜15・C-03）", () => {
+test("UT-06 要件定義書 2章のページがすべてある（F-PG-01〜03・09〜15・17〜20・C-03）", () => {
   // アプリのページも、アプリの一覧（apps.ts の pages）のものを、すべての言語で置く
   const appPageFiles = apps.flatMap((app) =>
     app.pages.map((key) => `apps/${app.slug}/${appPagePaths[key]}index.html`),
@@ -303,7 +307,7 @@ for (const locale of locales) {
     used.forEach((platform, i) => {
       const section = sections[i] ?? "";
       for (const app of apps) {
-        // 準備中のアプリにはリンクがないので、アイコンの画像で場所を見つける
+        // ページのないアプリにはリンクがないので、アイコンの画像で場所を見つける
         const marker = `src="${app.icon}"`;
         const count = section.split(marker).length - 1;
         assert.equal(
@@ -321,10 +325,10 @@ for (const locale of locales) {
             `${app.slug} の ${p} の印`,
           );
         }
-        // ページのあるアプリだけがリンクで、準備中のアプリだけに印が付く（BR-07）
+        // ページのあるアプリだけがリンクで、準備中のアプリだけに印が付く。準備中でもページがあればリンクになる（BR-07）
         assert.equal(
           card.includes(`href="${prefixOf(locale)}/apps/${app.slug}/"`),
-          !isComingSoon(app),
+          hasPages(app),
           `${app.slug} のリンク`,
         );
         assert.equal(
@@ -343,8 +347,8 @@ for (const locale of locales) {
     assert.ok(contact, "お問い合わせがない");
     for (const app of apps) {
       const base = `${prefixOf(locale)}/apps/${app.slug}/`;
-      if (isComingSoon(app)) {
-        // 準備中のアプリは、問い合わせの案内にも出さない（BR-07）
+      if (!hasPages(app)) {
+        // まだページがないアプリは、問い合わせの案内にも出さない（BR-07）
         assert.ok(!contact.html.includes(app.name[locale]), app.slug);
         continue;
       }
@@ -377,6 +381,52 @@ for (const locale of ["ja", "en"] as const) {
     // バッジを使うときは、Google の決まりで商標の表記を添える
     assert.ok(html.includes("Google LLC"), "商標の表記がない");
     assert.doesNotMatch(html, /配布を準備|preparing to release/);
+  });
+}
+
+test("UT-20 準備中の決め方：印の有無とページの有無の組み合わせ（BR-07）", () => {
+  assert.equal(isComingSoon({ pages: [] }), true, "ページがなければ準備中");
+  assert.equal(isComingSoon({ pages: [], comingSoon: true }), true);
+  assert.equal(isComingSoon({ pages: ["app"] }), false, "公開済み");
+  assert.equal(isComingSoon({ pages: ["app"], comingSoon: true }), true);
+});
+
+for (const { path, url, html } of pages) {
+  const app = apps.find((a) => url.endsWith(`/apps/${a.slug}/`));
+  if (!app) continue;
+  test(`UT-21 ${path}：準備中のアプリの説明にだけ、準備中の案内がある（BR-07・F-PG-17）`, () => {
+    // 公開したのに案内を消し忘れる（またはその逆の）食い違いを防ぐ
+    assert.equal(
+      /公開の準備をしています|preparing to release this app/.test(html),
+      isComingSoon(app),
+    );
+  });
+}
+
+const cuddleLogSoon = apps.some(
+  (a) => a.slug === "cuddlelog" && isComingSoon(a),
+);
+
+test("UT-22 特定商取引法に基づく表記に、広告の削除を売るアプリが並び、利用規約へつながる（F-PG-14）", () => {
+  const html = pages.find((p) => p.url === "/tokushoho/")?.html ?? "";
+  assert.ok(html.includes("サクッと勤怠（QuickWorkLog）"));
+  assert.equal(html.includes("CuddleLog（公開の準備中）"), cuddleLogSoon);
+  for (const slug of ["quickworklog", "cuddlelog"]) {
+    assert.ok(html.includes(`href="/apps/${slug}/terms/"`), slug);
+  }
+});
+
+for (const prefix of ["", "/en"]) {
+  test(`UT-23 ${prefix || "/ja"} の CuddleLog の説明と利用規約に、診断や治療の代わりにならないことが書いてある（F-PG-17・20）`, () => {
+    for (const page of ["", "terms/"]) {
+      const url = `${prefix}/apps/cuddlelog/${page}`;
+      const html = pages.find((p) => p.url === url)?.html ?? "";
+      assert.match(
+        html.replace(/\s+/g, " "),
+        /診断や治療の代わりに|not a substitute for diagnosis or treatment/,
+        url,
+      );
+    }
   });
 }
 

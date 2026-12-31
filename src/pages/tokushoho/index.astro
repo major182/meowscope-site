@@ -3,9 +3,13 @@
 // 有料のもの（アプリ内課金）を売るアプリが増えたら、「販売価格」と「動作環境」の行にそのアプリを足す。
 // 氏名・住所・電話番号は、法律で認められた「請求があれば遅滞なく開示する」形にする（2026-12-07 決定）
 import Base from "../../layouts/Base.astro";
-import { contactEmail } from "../../data/apps";
+import { apps, contactEmail, isComingSoon } from "../../data/apps";
 
 const title = "特定商取引法に基づく表記";
+// CuddleLog を公開したら（apps.ts の comingSoon を消したら）、「公開の準備中」の添え書きも自動で消える
+const cuddleLogSoon = apps.some(
+  (app) => app.slug === "cuddlelog" && isComingSoon(app),
+);
 ---
 
 <Base
@@ -40,7 +44,11 @@ const title = "特定商取引法に基づく表記";
       <tr>
         <th scope="row">販売するもの</th>
         <td>
-          アプリ「サクッと勤怠」（QuickWorkLog）の広告の削除（アプリ内課金・買い切り）
+          次のアプリの、広告の削除（アプリ内課金・買い切り）
+          <ul>
+            <li>サクッと勤怠（QuickWorkLog）</li>
+            <li>CuddleLog{cuddleLogSoon && "（公開の準備中）"}</li>
+          </ul>
         </td>
       </tr>
       <tr>
@@ -74,6 +82,7 @@ const title = "特定商取引法に基づく表記";
   </table>
   <p>
     各アプリの利用の条件は、アプリのページの利用規約をご覧ください（
-    <a href="/apps/quickworklog/terms/">サクッと勤怠の利用規約</a>）。
+    <a href="/apps/quickworklog/terms/">サクッと勤怠の利用規約</a>・
+    <a href="/apps/cuddlelog/terms/">CuddleLog の利用規約</a>）。
   </p>
 </Base>
